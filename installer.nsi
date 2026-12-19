@@ -1,7 +1,7 @@
 Unicode true
 !include "MUI2.nsh"
 !define APPNAME "KOGGE Monitor"
-!define VERSION "1.0.0"
+!define VERSION "1.0.1"
 !define PUBLISHER "Richard A. Hendriksen, PD3RAH"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\KOGGEMonitor"
 
@@ -12,7 +12,7 @@ InstallDirRegKey HKLM "Software\KOGGEMonitor" "InstallDir"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 BrandingText "KOGGE Monitor ${VERSION} · PD3RAH"
-VIProductVersion "1.0.0.0"
+VIProductVersion "1.0.1.0"
 VIAddVersionKey /LANG=1043 "ProductName" "KOGGE Monitor"
 VIAddVersionKey /LANG=1043 "CompanyName" "PD3RAH"
 VIAddVersionKey /LANG=1043 "FileDescription" "KOGGE Monitor installatieprogramma"

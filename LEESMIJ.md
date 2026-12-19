@@ -29,9 +29,9 @@ Website: **[koggemode.org](https://koggemode.org)** · English: [README.md](READ
 
 **Nodig:** Windows 10 of 11 (64-bit) en Microsoft Edge of Google Chrome.
 
-1. Download `KOGGE-Monitor-Setup-1.0.0.exe` bij **[Releases](../../releases)**.
+1. Download `KOGGE-Monitor-Setup-1.0.1.exe` bij **[Releases](../../releases)**.
 2. *(Optioneel)* controleer de download in PowerShell:
-   `Get-FileHash .\KOGGE-Monitor-Setup-1.0.0.exe -Algorithm SHA256` en vergelijk met de SHA-256 bij de release.
+   `Get-FileHash .\KOGGE-Monitor-Setup-1.0.1.exe -Algorithm SHA256` en vergelijk met de SHA-256 bij de release.
 3. Dubbelklik het installatieprogramma. Zegt Windows *"Uw pc is beschermd"* (SmartScreen)? Klik op
    **Meer info** en dan **Toch uitvoeren**; het programma is nog niet digitaal ondertekend.
 4. Kies je taal en klik *Volgende → Akkoord → Installeren → Voltooien*.

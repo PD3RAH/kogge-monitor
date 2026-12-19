@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 — beta, hotfix (2026-12)
+- Fixed: on some PCs the window showed "127.0.0.1 refused to connect" right after starting. When Edge or Chrome handed the window over to a browser that was already running (for example with Startup boost), the Monitor thought the window had closed and stopped. It now stays running as long as the window is connected, like KOGGE Chat.
+- A crash is now written to `kogge.log` instead of being lost.
+
 ## 1.0.0 — beta (2026-12)
 First public release of KOGGE Monitor.
 

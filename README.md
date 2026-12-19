@@ -32,10 +32,10 @@ Website: **[koggemode.org](https://koggemode.org)** · Nederlandse uitleg: [LEES
 **Requirements:** Windows 10 or 11 (64-bit), Microsoft Edge or Google Chrome (the interface opens
 as an app window).
 
-1. Go to **[Releases](../../releases)** and download `KOGGE-Monitor-Setup-1.0.0.exe`.
+1. Go to **[Releases](../../releases)** and download `KOGGE-Monitor-Setup-1.0.1.exe`.
 2. *(Optional)* check the download. In PowerShell:
    ```powershell
-   Get-FileHash .\KOGGE-Monitor-Setup-1.0.0.exe -Algorithm SHA256
+   Get-FileHash .\KOGGE-Monitor-Setup-1.0.1.exe -Algorithm SHA256
    ```
    The result must match the SHA-256 published with the release.
 3. Double-click the installer. **Windows SmartScreen** may show *"Windows protected your PC"*:
