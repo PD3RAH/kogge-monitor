@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>KOGGE Monitor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="dag light">
+
+<div id="verbindingWeg" class="verbindingweg hidden"></div>
+
+<header id="top">
+  <div class="brandbox">
+    <div class="ring"><img src="logo.svg" alt=""></div>
+    <div class="brandtxt"><h1>KOGGE <span>Monitor</span></h1></div>
+  </div>
+  <div class="callkaart" title="Zo staat deze luisterpost op de kaart"><b id="myCall">—</b><span id="myGrid"></span></div>
+  <div class="hdrfreq">
+    <div class="freq"><span id="clock">--:--:--</span><small> UTC</small></div>
+    <div class="flbl" id="identLine">luistert op CHAT-W, CHAT-M en CHAT-N · 250–2500 Hz</div>
+  </div>
+  <div class="hdrright">
+    <div class="hrow">
+      <button class="hbtn amber" id="btnShare">SDR-tabblad delen…</button>
+      <button class="hbtn amber" id="btnDemo">Demo</button>
+      <button class="hbtn" id="btnWav">WAV openen…</button>
+      <input type="file" id="wavFile" accept=".wav,audio/wav" class="hidden">
+      <button class="hbtn" id="btnClear">Wissen</button>
+      <button class="hbtn" id="btnSettings">Instellingen</button>
+      <a class="hbtn" id="btnUitleg" href="uitleg.html?taal=nl" target="_blank" rel="noopener" title="De handleiding van KOGGE Monitor">Uitleg</a>
+      <a class="hbtn icoon" id="btnFeedback" href="https://koggemode.org/feedback.php" target="_blank" rel="noopener" title="Feedback: een fout melden of een idee sturen" aria-label="Feedback">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>
+      </a>
+      <button class="hbtn icoon" id="btnVol" title="Beeldvullend (F11 of Esc terug)" aria-label="Beeldvullend aan of uit">
+        <svg class="groot" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <svg class="klein" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+      </button>
+      <button class="hbtn icoon" id="btnTheme" title="Dag of nacht" aria-label="Wissel tussen dag- en nachtstand">
+        <svg class="maan" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="zon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      </button>
+    </div>
+    <div class="hrow">
+      <label>Audiobron <select id="hdrIn"></select></label>
+      <label>Zoeken op <select id="hdrProfile">
+        <option value="auto">alle profielen</option>
+        <option value="CHAT-W">alleen breed (480 Hz)</option>
+        <option value="CHAT-M">alleen midden (300 Hz)</option>
+        <option value="CHAT-N">alleen smal (187,5 Hz)</option>
+      </select></label>
+      <a class="hbtn" id="btnNieuws" href="https://koggemode.org/werk.html" target="_blank" rel="noopener" hidden>Nieuws</a>
+      <select id="hdrTaal" class="taalkeus" title="Taal · Language · Sprache · Langue · Idioma · Lingua" data-noi18n>
+        <option value="nl">NL</option><option value="en">EN</option><option value="de">DE</option><option value="fr">FR</option><option value="es">ES</option><option value="it">IT</option>
+      </select>
+      <div class="pill" id="audioPill"><span class="dot" id="audioDot"></span><span id="audioStatus">—</span></div>
+    </div>
+  </div>
+</header>
+<div id="progress"><div id="progFill"></div></div>
+
+<main>
+  <div class="bandkop">
+    <h2 class="kop">Band</h2>
+    <div class="bandtabs" id="bandRow"></div>
+    <span class="spacer"></span>
+    <label class="schuif">Helder<input type="range" id="wfBright" min="-60" max="60" value="0"></label>
+    <label class="schuif">Contrast<input type="range" id="wfContrast" min="50" max="250" value="120"></label>
+    <select id="wfPalet" class="wfkeus" title="Kleuren van de waterval">
+      <option value="elf">Elfsteden</option><option value="spectrum">Spectrum</option><option value="vuur">Vuur</option>
+      <option value="viridis">Viridis (kleurenblind)</option><option value="grijs">Grijs</option>
+    </select>
+    <label class="schuif mini3" title="Piekwaarde vasthouden in het spectrum"><input type="checkbox" id="wfPiek"> Piek</label>
+    <div class="seg3" id="wfModus" title="2D: de gewone waterval · 3D: een landschap dat je kunt draaien"><button data-m="2d" class="on">2D</button><button data-m="3d">3D</button></div>
+    <label class="schuif hidden" id="wfHoogteL">Hoogte<input type="range" id="wfHoogte" min="20" max="100" value="55"></label>
+    <button class="sbtn" id="btnWfWis" title="Waterval en wimpels leegmaken">Wissen</button>
+  </div>
+  <div class="wfbalk postbalk">
+    <span class="chip on">Luisterpost</span>
+    <select id="favSel" title="Een online SDR uit je favorieten"><option value="">favoriete SDR…</option></select>
+    <span class="lbl">locator</span><input autocomplete="off" spellcheck="false" id="postGrid" spellcheck="false" maxlength="6" placeholder="JO22ab" title="Locator van de ontvanger (de online SDR), niet van jou">
+    <span class="lbl">dial</span><input autocomplete="off" spellcheck="false" id="postDial" spellcheck="false" inputmode="decimal" placeholder="14083" title="Dialfrequentie van de SDR: 14083 = kHz, 14.083 = MHz">
+    <span class="lbl">kHz</span>
+    <button class="sbtn" id="postZet">Zet</button>
+    <button class="sbtn" id="favBewaar" title="Deze SDR bewaren als favoriet">★ Bewaar</button>
+    <button class="sbtn" id="favOpen" title="De website van deze SDR openen">Open SDR</button>
+    <span class="scheid"></span>
+    <span class="bandtxt" id="postTxt">—</span>
+  </div>
+  <div class="wfwrap wfpanel" id="wfWrap">
+    <canvas id="wfScale" height="18"></canvas>
+    <canvas id="spec" height="56"></canvas>
+    <div class="wfstack">
+      <canvas id="wf"></canvas>
+      <canvas id="wf3d" class="hidden"></canvas>
+      <canvas id="wfOver"></canvas>
+      <div class="wf3dhint hidden" id="wf3dHint">Sleep om te draaien · scroll om te zoomen · dubbelklik = beginstand</div>
+    </div>
+  </div>
+  <div class="wflegenda">
+    <span>zwak</span><span class="schaalbalk"></span><span>sterk</span>
+    <span class="uitleg1"><b>Kleur is sterkte:</b> blauw is zwak, oranje en geel zijn sterk — in de waterval, de wimpels en de lijst.</span>
+    <span class="spacer"></span>
+    <span>Een wimpel met een rode rand is jouw eigen uitzending.</span>
+  </div>
+
+  <div class="werk">
+    <div class="kolom links">
+      <section class="blok audio">
+        <h2 class="kop">Audio van de SDR</h2>
+        <div class="arij"><span>Niveau</span><span class="spacer"></span><b id="lvlPk">—</b><b id="lvlTxt">-- dB</b></div>
+        <div class="meterbar"><div id="lvl"></div></div>
+        <div class="lvlschaal"><span>−60</span><span style="left:70%">−18</span><span style="left:85%">−9</span><span style="left:100%">0</span></div>
+        <p class="hintblk" id="audioHint">Zet de audio van de online SDR op deze ingang.</p>
+        <button class="sbtn wide" id="btnShare2">SDR-tabblad delen…</button>
+        <button class="sbtn wide hidden" id="btnStopShare">Delen stoppen</button>
+      </section>
+      <section class="blok tools">
+        <h2 class="kop">Meeluisteren<span class="spacer"></span><span class="dot" id="liveDot"></span></h2>
+        <div class="trow"><span>Profielen</span><b id="stProfiles">—</b></div>
+        <div class="trow"><span>Bursts opgevangen</span><b id="stBursts">0</b></div>
+        <div class="trow"><span>Koppen goed</span><b id="stHdr">0</b></div>
+        <div class="trow"><span>Datablokken</span><b id="stBlk">0 / 0</b></div>
+        <div class="trow"><span>Berichten compleet</span><b id="stMsgs">0</b></div>
+        <div class="trow"><span>Laatste burst</span><b id="stSince">—</b></div>
+        <div class="trow sep"><span>Kandidaten verworpen</span><b id="stCand">0</b></div>
+      </section>
+    </div>
+
+    <section class="kolom midden">
+      <div class="msgdeel">
+        <h2 class="kop">Meegelezen<span class="hint">elk bericht dat compleet binnenkwam</span>
+          <span class="spacer"></span><button class="sbtn" id="btnClearMsg">Wissen</button></h2>
+        <div id="msgLog" class="rxtext"></div>
+      </div>
+      <div class="burstdeel burstpanel">
+        <h2 class="kop">Opgevangen bursts<span class="hint">elke uitzending die is gedecodeerd</span>
+          <span class="spacer"></span><label class="mini chk"><input type="checkbox" id="onlyMine"> alleen die van mij</label>
+          <button class="sbtn" id="btnClearBursts" title="Alleen deze lijst leegmaken; de tellers links blijven staan">Wissen</button></h2>
+        <div class="sigwrap">
+          <table class="sigtbl bursttbl">
+            <thead><tr><th>UTC</th><th>Mod</th><th>Hz</th><th>SNR</th><th>Type</th><th>Van</th><th>Aan</th><th>Niv</th><th>Blokken</th><th>Wat erin stond</th></tr></thead>
+            <tbody id="burstBody"></tbody>
+          </table>
+          <div class="empty" id="burstEmpty">Nog niets opgevangen.<br>Zend met KOGGE Chat en zet de SDR op dezelfde dialfrequentie, in USB.</div>
+          <div class="wavuitleg hidden" id="wavUitleg">
+            <b>Uit dit bestand kwam niets.</b>
+            <div id="wavBand"></div>
+            <div id="wavHint"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="kolom rechts">
+      <section class="blok actiefpanel" id="actiefPanel">
+        <h2 class="kop">Nu in de lucht<span class="hint">van de stationskaart · klik om de luisterpost in te stellen</span><span class="spacer"></span><button class="sbtn" id="btnActiefVers" title="Lijst opnieuw ophalen">↻</button></h2>
+        <div id="actiefLijst" class="actieflijst" data-noi18n></div>
+        <div class="wachthint" id="actiefHint">Nog niemand gezien in het afgelopen halfuur.</div>
+      </section>
+      <section class="blok sigpanel">
+        <h2 class="kop">Gehoord<span class="hint">klik voor de statistiek</span><span class="spacer"></span>
+          <button class="sbtn" id="btnStats" title="Statistiek van alle stations">Statistiek</button></h2>
+        <div id="callList" class="gehoord"><div class="empty">nog geen roepnamen</div></div>
+        <div class="learnrow">
+          <input autocomplete="off" spellcheck="false" id="learnCall" spellcheck="false" placeholder="Roepnaam toevoegen" maxlength="11">
+          <button class="sbtn" id="btnLearn">Koppel</button>
+        </div>
+        <p class="hintblk">Roepnamen gaan als korte sleutel over de lucht. De monitor leert ze uit
+        het eerste bericht van een verbinding; een roepnaam die je zelf invult wordt ook herkend.</p>
+      </section>
+      <section class="blok swlblok">
+        <h2 class="kop">Luisterlogboek<span class="hint">SWL</span><span class="spacer"></span>
+          <a class="sbtn" id="swlCsv" href="/api/swllog?fmt=csv" download title="Bewaren als CSV (Excel)">CSV</a>
+          <a class="sbtn" id="swlAdi" href="/api/swllog?fmt=adi" download title="Bewaren als ADIF (logprogramma, QSL)">ADIF</a></h2>
+        <div id="swlLijst" class="swllijst"><div class="empty">nog niets gelogd</div></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="statusbar">
+  <span id="demoBadge" class="demobadge hidden">DEMO — twee gesimuleerde stations voeren een QSO, je luistert mee. Er wordt niets gemeld.</span>
+  <span id="statusMsg"></span><span class="spacer"></span>
+  <span class="muted">Gemaakt door Richard Hendriksen, <b class="maker">PD3RAH</b> · </span>
+  <span class="muted" id="verLine">KOGGE Monitor 1.0.0 bèta ·  <a class="gpl" href="/licentie" target="_blank" title="Vrije software onder de MIT-licentie, zonder enige garantie">MIT</a></span>
+</div>
+<div id="toasts"></div>
+
+<div id="settings" class="modal hidden">
+  <div class="dialog" style="width:680px">
+    <div class="dhead"><h2>Instellingen</h2><button class="iconbtn" id="setClose">✕</button></div>
+    <div class="welcome hidden" id="welcome">
+      Welkom. Vul de gegevens van de online SDR in waarmee je luistert, en kies op het tabblad
+      Audio de ingang waarop de klank binnenkomt. Eerst rondkijken? Klik bovenin op Demo.
+    </div>
+    <div class="tabs stabs">
+      <button class="stab active" data-s="post">Luisterpost</button>
+      <button class="stab" data-s="audio">Audio</button>
+      <button class="stab" data-s="misc">Overig</button>
+    </div>
+    <div class="sbody hidden" id="s-audio">
+      <label>Ingang (de audio van de online SDR)<select id="cfgIn"></select></label>
+      <p class="note"><b>Hoe krijg je de SDR in het programma?</b><br>
+      0. <b>Tabblad delen</b> (eenvoudigst, niets te installeren) — open de WebSDR in een
+      tabblad van dezelfde browser, druk hierboven op "SDR-tabblad delen", kies dat tabblad en
+      zet "Audio van tabblad delen" aan. De monitor krijgt de klank dan rechtstreeks binnen.<br>
+      1. <b>Meeluisteren met je luidsprekers</b> — kies hierboven de ingang die eindigt op
+      <b>[meeluisteren]</b>, bijvoorbeeld "Luidsprekers (Realtek Audio) [meeluisteren]".
+      De monitor hoort dan precies wat er uit die uitgang komt, ongeacht welk programma het
+      afspeelt. Niets te installeren en Stereo Mix hoeft niet aan te staan. Speelt de SDR
+      op je koptelefoon, kies dan die.<br>
+      2. <b>Stereo Mix</b> — heeft je geluidskaart die, zet hem aan in het geluidsmenu van Windows
+      en kies hem hierboven. Geen extra software nodig.<br>
+      3. <b>VB-Cable</b> (gratis) — zet in Windows de uitvoer van je browser op "CABLE Input" en
+      kies hier "CABLE Output". De schoonste weg, en je hoort de SDR gewoon mee als je in Windows
+      bij CABLE Input "Luisteren naar dit apparaat" aanzet.<br>
+      4. <b>WAV-bestand</b> — neem de SDR op en open het bestand met de knop bovenin.
+      Elke gangbare WAV gaat erin: 8, 16, 24 of 32 bits, drijvende komma, A-law of mu-law,
+      mono of meerkanaals, en elke samplerate (44,1 kHz en 48 kHz worden netjes
+      teruggerekend naar 12 kHz). Bij meer dan één kanaal wordt het kanaal met het
+      meeste signaal genomen. Een opname die halverwege is afgebroken wordt gelezen
+      tot waar hij ophoudt.</p>
+    </div>
+    <div class="sbody" id="s-post">
+      <label class="chk big"><input type="checkbox" id="cfgMelden"> Meld aan KOGGE Spot wat deze ontvanger hoort</label>
+      <p class="wintro">Hiermee wordt deze monitor een luisterpost op de kaart. Elk station dat hier
+        met een leesbare roepnaam doorkomt, gaat als melding naar je eigen server; op de kaart
+        verschijnt dan een lijn van de zender naar deze ontvanger. Juist met een SDR ver weg is dat
+        nuttig: dan zie je paden zonder dat er iemand anders met KOGGE in de lucht hoeft te zijn.</p>
+      <div class="identrij">
+        <span>Deze luisterpost meldt als</span> <b id="postId">—</b>
+        <button class="ghost small" id="btnIdent" type="button">Wijzigen</button>
+      </div>
+      <div class="grid3">
+        <label>Locator van de ontvanger<input autocomplete="off" spellcheck="false" id="cfgPostGrid" spellcheck="false" maxlength="6" placeholder="JN02sn"></label>
+        <label>Dialfrequentie<input autocomplete="off" spellcheck="false" id="cfgPostDial" inputmode="decimal" placeholder="14083 (kHz) of 14.083 (MHz)" title="14083 = kHz, 14.083 = MHz, 14083000 = Hz">
+          <span class="veldhulp" id="dialUitleg">14083 (kHz) of 14.083 (MHz)</span></label>
+        <label>Website van de SDR<input autocomplete="off" spellcheck="false" id="cfgPostURL" spellcheck="false" placeholder="http://websdr.ewi.utwente.nl:8901/"></label>
+      </div>
+      <p class="note">Let op: dit zijn de gegevens van de <b>ontvanger</b>, niet van jou. Luister je
+        via de SDR in Andorra, vul dan de locator van Andorra in. Zet de dialfrequentie op dezelfde
+        waarde als de SDR, anders klopt de frequentie in de melding niet; de monitor hoort alleen
+        audio en weet zelf niet waar hij staat.</p>
+      <h3 class="sub">Favoriete SDR's</h3>
+      <div id="favLijst" class="favlijst"></div>
+      <p class="note">Bewaar een SDR met <b>★ Bewaar</b> in de balk boven de waterval; daarna kies je
+        hem met één klik en staan locator en dialfrequentie meteen goed.</p>
+      <label>Adres van het meldpunt<input autocomplete="off" spellcheck="false" id="cfgMeldURL" spellcheck="false" placeholder="https://koggemode.org/spot/spot.php"></label>
+      <label>Sleutel (alleen als je server daarom vraagt)<input autocomplete="off" spellcheck="false" id="cfgMeldSleutel" spellcheck="false"></label>
+      <div class="row"><button class="primary" id="btnMeldTest">Proefmelding versturen</button>
+        <span id="meldStand" class="muted"></span></div>
+    </div>
+    <div class="sbody hidden" id="s-misc">
+      <label>Taal<select id="cfgTaal" data-noi18n><option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option></select></label>
+      <label class="chk big"><input type="checkbox" id="cfgBlanker"> Stoorpulsblanker — drukt korte, harde pulsen weg</label>
+      <!-- notchfilter nog niet gemeten: vinkje verborgen tot het echt werkt -->
+      <label class="chk big" hidden><input type="checkbox" id="cfgNotch"> Automatisch notchfilter — haalt vaste fluittonen weg vóór het decoderen</label>
+      <p class="note">Deze filters werken ook op de audio van een online SDR. Bij een schoon signaal
+      maken ze weinig verschil, bij een drukke band soms veel.</p>
+
+      <label class="chk big"><input type="checkbox" id="cfgUpdate"> Melden wanneer er een nieuwe
+        versie klaarstaat</label>
+      <div class="grid2">
+        <label>Waar het versiebestand staat<input autocomplete="off" spellcheck="false" id="cfgUpdateURL"
+          placeholder="https://koggemode.org/versie.json"></label>
+        <label>&nbsp;<button class="ghost" id="btnUpdateNu" type="button">Nu kijken</button></label>
+      </div>
+      <p class="note">Hiervoor haalt het programma eens per dag één klein bestandje van de website.
+        Er gaat niets heen. <span id="updateStand" class="muted"></span></p>
+    </div>
+    <div class="dfoot">
+      <button class="ghost" id="setCancel">Annuleren</button>
+      <button class="primary" id="setSave">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<div id="identDlg" class="modal hidden">
+  <div class="dialog" style="width:520px">
+    <div class="dhead"><h2>Wie luistert er?</h2></div>
+    <div class="sbody">
+      <p class="wintro">Dit vul je één keer in. De monitor zendt nooit; je naam is alleen nodig voor de
+        kaart en voor je luisterlogboek.</p>
+      <div class="identkeus">
+        <label class="chk big"><input type="radio" name="identSoort" value="ham" checked> Zendamateur — met een roepnaam</label>
+        <label class="chk big"><input type="radio" name="identSoort" value="swl"> Luisteraar (SWL) — met een luisternummer</label>
+      </div>
+      <label id="identLbl">Roepnaam<input autocomplete="off" spellcheck="false" id="identIn" spellcheck="false" maxlength="14" placeholder="PA3TEST"></label>
+      <p class="note" id="identUitleg">Op de kaart verschijn je als <b id="identVb">PA3TEST/SDR</b>: /SDR komt er
+        vanzelf achter, zodat iedereen ziet dat het een ontvanger is en geen zender.</p>
+      <div class="row"><span id="identFout" class="err"></span></div>
+    </div>
+    <div class="dfoot">
+      <button class="ghost hidden" id="identAnnuleer">Annuleren</button>
+      <button class="primary" id="identOk">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<div id="statsDlg" class="modal hidden">
+  <div class="dialog" style="width:860px">
+    <div class="dhead"><h2>Statistiek per station</h2><span class="spacer"></span>
+      <button class="ghost small" id="statsWis" type="button" title="De tellers op nul; het logboek blijft staan">Op nul</button>
+      <button class="iconbtn" id="statsSluit">✕</button></div>
+    <div class="sbody">
+      <input autocomplete="off" spellcheck="false" id="statsZoek" spellcheck="false" placeholder="zoek roepnaam…">
+      <div class="statswrap">
+        <table class="sigtbl statstbl">
+          <thead><tr><th data-k="call">Roepnaam</th><th data-k="grid">Locator</th><th data-k="km">Afstand</th>
+            <th data-k="bursts">Bursts</th><th data-k="beste">Beste</th><th data-k="gem">Gem.</th>
+            <th>Banden</th><th>Modi</th><th data-k="eerst">Eerst</th><th data-k="laatst">Laatst</th></tr></thead>
+          <tbody id="statsBody"></tbody>
+        </table>
+        <div class="empty hidden" id="statsLeeg">Nog geen stations gehoord.</div>
+      </div>
+      <p class="note">Afstand is van de luisterpost tot het station, de grootste die gemeten is. SNR in dB.
+        Elke burst telt mee; demostations worden niet bewaard.</p>
+    </div>
+  </div>
+</div>
+
+<div id="updatebalk" class="updatebalk hidden">
+  <b>Nieuwe versie</b><span id="updateTekst"></span>
+  <a id="updateLink" class="ghost small" href="#" target="_blank" rel="noopener">Ophalen</a>
+  <button class="ghost small" id="updateWeg" type="button">Later</button>
+</div>
+
+<script src="talen.js"></script>
+<script src="wf3d.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

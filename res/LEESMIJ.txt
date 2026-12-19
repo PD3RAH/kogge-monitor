@@ -1,0 +1,52 @@
+KOGGE Monitor 1.0 (bèta) — meeluisteren met KOGGE Chat via een online SDR
+==========================================================================
+Ontwerp en software: Richard A. Hendriksen, PD3RAH · https://koggemode.org
+
+DE HANDLEIDING
+   In het programma: de knop "Uitleg" bovenin. Die opent de handleiding in de
+   taal van het scherm (Nederlands, English, Deutsch, Français, Español).
+   Zonder het programma: Startmenu > KOGGE Monitor > Handleiding, of de
+   bestanden in de map "manual" in de installatiemap.
+
+WAARVOOR IS HET
+   KOGGE Monitor luistert passief mee met KOGGE Chat. Je zendt met KOGGE Chat
+   en laat dit programma de audio van een online SDR (WebSDR, KiwiSDR,
+   OpenWebRX) uitlezen. Het decodeert elke burst die het hoort en laat zien
+   wat er werkelijk uit je antenne is gekomen: de kop, de datablokken en
+   de tekst. Het kan ook dienen als luisterpost, met een luisterlogboek
+   (SWL) en meldingen op de stationskaart.
+
+   Het programma ZENDT NOOIT. Het heeft geen CAT en geen PTT, en draait naast
+   KOGGE Chat op dezelfde computer.
+
+IN HET KORT
+   1. Vul bij de eerste start in wie er luistert (roepnaam of luisternummer).
+   2. Zet de online SDR op PRECIES dezelfde dialfrequentie als KOGGE Chat, in
+      USB. Dit is de meest voorkomende reden dat er niets binnenkomt.
+   3. Vul in de balk "Luisterpost" de locator en dial van de SDR in.
+   4. Krijg de audio binnen: druk op "SDR-tabblad delen", of kies een ingang
+      met [meeluisteren] achter de naam.
+   5. Zend met KOGGE Chat en kijk wat er binnenkomt.
+
+   Eerst rondkijken? Klik bovenin op "Demo".
+
+NIEUW IN 1.0
+   - Eerste openbare versie, voor KOGGE Chat 3.5 (CHAT-W, CHAT-M, CHAT-N).
+   - Waterval in 2D of 3D, met kleurenpaletten en piekvasthouden.
+   - Stoorpulsblanker tegen korte, harde pulsen.
+   - Luisterlogboek (CSV en ADIF met SWL=Y) en statistiek per station.
+   - Melden op de stationskaart KOGGE Spot.
+   - "Nu in de lucht": wie de stationskaart zag zenden; één klik zet de
+     luisterpost op dat station.
+   - Zes talen in het scherm; handleiding in vijf.
+   - Knoppen voor de handleiding (Uitleg), feedback en nieuws.
+
+BESTANDEN
+   Instellingen:   %APPDATA%\KOGGEMonitor\config.json
+   Logbestand:     %APPDATA%\KOGGEMonitor\kogge.log
+   Luisterlogboek: Documenten\KOGGE Monitor
+
+   Een versie voor Chromebook (Linux) volgt binnenkort.
+   De technische beschrijving van de modus staat in SPEC.md.
+
+KOGGE Monitor is vrije software onder de MIT-licentie, zonder enige garantie.

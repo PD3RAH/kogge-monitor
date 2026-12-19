@@ -1,0 +1,28 @@
+# Teksten die in elke taal hetzelfde blijven. Zie tools/taalcheck.py.
+-- dB
+14083 = kHz, 14.083 = MHz, 14083000 = Hz
+ADIF
+CSV
+Demo
+Hz
+JN02sn
+JO22ab
+KOGGE
+KOGGE Monitor
+MIT
+Monitor
+PA3TEST
+PA3TEST/SDR
+PD3RAH
+SNR
+SWL
+Stereo Mix
+UTC
+VB-Cable
+[meeluisteren]
+http://websdr.ewi.utwente.nl:8901/
+https://koggemode.org/spot/spot.php
+https://koggemode.org/versie.json
+kHz
+2D
+3D

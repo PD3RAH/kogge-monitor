@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!-- KOGGE Monitor - meeluisteren met KOGGE Chat
+     Copyright (c) 2026 Richard A. Hendriksen, PD3RAH
+     Vrije software onder de MIT-licentie; zie het bestand LICENSE.
+
+     De handleiding, in de taal van het programma. De tekst staat als
+     Markdown in handleiding/MANUAL-xx.md (dezelfde bestanden komen ook in de
+     installatiemap); deze pagina zet ze om naar HTML. Alles blijft op deze
+     computer: er wordt niets van internet gehaald. -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KOGGE Monitor — Uitleg</title>
+<link rel="icon" href="favicon.ico">
+<style>
+  :root{--bg:#f4f6f9;--panel:#fff;--text:#13233b;--dim:#5b6b80;--line:#d9e0ea;--accent:#1d5fa8;--code:#eef2f7}
+  body.nacht{--bg:#0b1a33;--panel:#10243f;--text:#e6eef8;--dim:#9fb2c8;--line:#24405f;--accent:#7cb8ff;--code:#16304f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+  header{position:sticky;top:0;background:var(--accent);color:#fff;padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;z-index:2}
+  header b{font-size:17px}
+  header nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  header nav button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:4px 10px;font:inherit;font-size:14px;cursor:pointer}
+  header nav button.aan{background:#fff;color:var(--accent);font-weight:700}
+  .wrap{display:grid;grid-template-columns:250px 1fr;gap:24px;max-width:1180px;margin:0 auto;padding:20px}
+  aside{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;font-size:14px}
+  aside a{display:block;padding:4px 8px;border-radius:5px;color:var(--text);text-decoration:none}
+  aside a:hover{background:var(--panel)}
+  main{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 32px 32px;min-width:0}
+  h1{font-size:26px;margin:20px 0 4px}
+  h2{font-size:20px;margin:30px 0 8px;padding-top:12px;border-top:1px solid var(--line);scroll-margin-top:70px}
+  a{color:var(--accent)}
+  code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+  th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+  th{background:var(--code)}
+  li{margin:3px 0}
+  .meta{color:var(--dim)}
+  @media (max-width:800px){.wrap{grid-template-columns:1fr}aside{position:static;max-height:none}main{padding:8px 16px 24px}}
+  @media print{header,aside{display:none}.wrap{display:block}main{border:0}}
+</style>
+</head>
+<body>
+<header><b>KOGGE Monitor</b><nav id="talen" data-noi18n></nav></header>
+<div class="wrap"><aside id="inhoud"></aside><main id="tekst">…</main></div>
+<script>
+"use strict";
+const TALEN = { nl: "Nederlands", en: "English", de: "Deutsch", fr: "Français", es: "Español" };
+try { if (localStorage.getItem("koggeThema") === "nacht") document.body.classList.add("nacht"); } catch (e) { }
+
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// opmaak binnen een regel: `code`, **vet**, *schuin*, [tekst](link) en losse adressen
+function regel(s) {
+  const codes = [];
+  s = esc(s).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return "\u0000" + (codes.length - 1) + "\u0000"; });
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => {
+    const m = u.match(/^MANUAL-([a-z]{2})\.md$/);
+    if (m) return `<a href="?taal=${m[1]}">${t}</a>`;
+    return `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  });
+  s = s.replace(/(^|[\s(])(https:\/\/[^\s<)]+[^\s<).,;:])/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  s = s.replace(/\*\*(.+?)\*\*(?!\*)/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[+i]}</code>`);
+}
+function markdown(md) {
+  const r = md.replace(/\r/g, "").split("\n"), uit = [], kop = [];
+  let i = 0;
+  while (i < r.length) {
+    const l = r[i];
+    if (!l.trim()) { i++; continue; }
+    let m;
+    if ((m = l.match(/^(#{1,3}) (.*)$/))) {
+      const n = m[1].length, id = "h" + kop.length;
+      if (n === 2) kop.push({ id, t: m[2] });
+      uit.push(`<h${n}${n === 2 ? ` id="${id}"` : ""}>${regel(m[2])}</h${n}>`); i++; continue;
+    }
+    if (l.startsWith("|")) {
+      const rij = x => x.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      const kopRij = rij(l); i += 2; const rijen = [];
+      while (i < r.length && r[i].startsWith("|")) rijen.push(rij(r[i++]));
+      uit.push("<table><thead><tr>" + kopRij.map(c => `<th>${regel(c)}</th>`).join("") + "</tr></thead><tbody>" +
+        rijen.map(x => "<tr>" + x.map(c => `<td>${regel(c)}</td>`).join("") + "</tr>").join("") + "</tbody></table>");
+      continue;
+    }
+    if (/^(\d+\.|-) /.test(l)) {
+      const ol = /^\d+\./.test(l), items = [];
+      while (i < r.length && (/^(\d+\.|-) /.test(r[i]) || /^ {2,}\S/.test(r[i]))) {
+        if (/^ {2,}\S/.test(r[i])) items[items.length - 1] += " " + r[i].trim();
+        else items.push(r[i].replace(/^(\d+\.|-) /, ""));
+        i++;
+      }
+      uit.push(`<${ol ? "ol" : "ul"}>` + items.map(x => `<li>${regel(x)}</li>`).join("") + `</${ol ? "ol" : "ul"}>`);
+      continue;
+    }
+    const p = [];
+    while (i < r.length && r[i].trim() && !/^(#|\||(\d+\.|-) )/.test(r[i])) p.push(r[i++].trim());
+    uit.push(`<p>${regel(p.join(" "))}</p>`);
+  }
+  return { html: uit.join("\n"), kop };
+}
+
+async function toon(taal) {
+  if (!TALEN[taal]) taal = "en";
+  document.documentElement.lang = taal;
+  document.getElementById("talen").innerHTML = Object.entries(TALEN)
+    .map(([k, v]) => `<button data-t="${k}" class="${k === taal ? "aan" : ""}">${v}</button>`).join("");
+  document.querySelectorAll("#talen button").forEach(b => b.onclick = () => {
+    history.replaceState(null, "", "?taal=" + b.dataset.t); toon(b.dataset.t);
+  });
+  let md;
+  try { md = await fetch(`handleiding/MANUAL-${taal}.md`).then(r => { if (!r.ok) throw 0; return r.text(); }); }
+  catch (e) { document.getElementById("tekst").textContent = "—"; return; }
+  const { html, kop } = markdown(md);
+  document.getElementById("tekst").innerHTML = html;
+  document.getElementById("inhoud").innerHTML = kop.map(h => `<a href="#${h.id}">${regel(h.t)}</a>`).join("");
+  const h1 = document.querySelector("h1");
+  if (h1) document.title = h1.textContent;
+  if (location.hash) { const d = document.querySelector(location.hash); if (d) d.scrollIntoView(); }
+}
+// taal uit het adres (?taal=xx); anders Engels. Italiaans krijgt de Engelse.
+toon((new URLSearchParams(location.search).get("taal") || "en").slice(0, 2).toLowerCase());
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[href^='?taal=']");
+  if (a) { e.preventDefault(); const t = a.getAttribute("href").slice(6); history.replaceState(null, "", "?taal=" + t); toon(t); window.scrollTo(0, 0); }
+});
+</script>
+</body>
+</html>
