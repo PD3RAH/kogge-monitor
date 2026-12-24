@@ -1,0 +1,57 @@
+KOGGE Monitor voor macOS (Mac met Apple-chip) — TESTVERSIE
+=======================================================
+
+Dit is een eerste proefversie voor de Mac. Ze is nog niet op een Mac getest.
+Werkt iets niet, meld het dan via feedback@koggemode.org.
+
+1. Installeren
+--------------
+Pak de zip uit en sleep "KOGGE Monitor.app" naar de map Programma's.
+
+De app is niet door Apple ondertekend. Open daarom eenmalig de app Terminal
+(Programma's → Hulpprogramma's) en plak deze twee regels:
+
+    xattr -cr "/Applications/KOGGE Monitor.app"
+    codesign --force --deep -s - "/Applications/KOGGE Monitor.app"
+
+Daarna start je KOGGE Monitor gewoon door erop te dubbelklikken.
+
+Krijg je toch "kan niet worden geopend": ga naar Systeeminstellingen →
+Privacy en beveiliging, scrol naar beneden en kies "Toch openen".
+
+2. Eerste start
+---------------
+- KOGGE Monitor opent zich in Chrome of Edge (als eigen venster) of anders in
+  Safari, op http://127.0.0.1:47327/ .
+- macOS vraagt of KOGGE Monitor de microfoon mag gebruiken: kies "Sta toe".
+  Zonder die toestemming hoort het programma niets van de set.
+  (Later aan te passen: Systeeminstellingen → Privacy en beveiliging →
+  Microfoon.)
+- KOGGE Monitor heeft geen pictogram in het Dock. Sluit je het venster, dan
+  stopt het programma na zo'n 20 seconden vanzelf.
+
+3. Geluid
+---------
+- Online SDR: open de SDR in Chrome of Edge en gebruik in KOGGE Monitor
+  "SDR-tabblad delen". De Mac kan niet zelf opnemen wat er uit de
+  luidsprekers komt; tabblad delen kan dat wel. In Safari werkt dit niet.
+- Eigen ontvanger of transceiver via USB: kies het geluidsapparaat
+  (bijvoorbeeld "USB Audio CODEC") onder Instellingen → Audio.
+- CAT (alleen frequentie uitlezen): kies /dev/cu.SLAB_USBtoUART… of
+  /dev/cu.usbserial-… ; staat er geen poort, installeer dan de
+  "CP210x USB to UART Bridge VCP Driver" van Silicon Labs.
+
+73 de PD3RAH
+
+
+KOGGE Monitor for macOS (Apple silicon) — TEST VERSION
+---------------------------------------------------
+Unzip, drag "KOGGE Monitor.app" to Applications, then run once in Terminal:
+
+    xattr -cr "/Applications/KOGGE Monitor.app"
+    codesign --force --deep -s - "/Applications/KOGGE Monitor.app"
+
+Allow microphone access when asked. For an online SDR, use "Share SDR tab"
+in Chrome or Edge; for your own receiver, choose its sound device under
+Settings → Audio.
+Feedback: feedback@koggemode.org
