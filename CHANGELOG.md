@@ -7,6 +7,7 @@
 - More robust Windows audio input: return values are checked, buffers are only freed once the driver has returned them, and a sound device that has disappeared gives a clear message instead of silently switching to the default device.
 - Ctrl+C or a stop signal closes the Monitor as neatly as closing the window.
 - The News button points to the new news page.
+- The browser's own translate function is switched off for the Monitor screen, so texts no longer jump between two translations.
 
 ## 1.0.1 — beta, hotfix (2026-12)
 - Fixed: on some PCs the window showed "127.0.0.1 refused to connect" right after starting. When Edge or Chrome handed the window over to a browser that was already running (for example with Startup boost), the Monitor thought the window had closed and stopped. It now stays running as long as the window is connected, like KOGGE Chat.
