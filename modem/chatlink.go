@@ -271,7 +271,11 @@ func unpackMessage(b []byte, complete bool) *ChatMessage {
 		if opt == 1 {
 			return &ChatMessage{Kind: MsgText, Text: string(body)}
 		}
-		return &ChatMessage{Kind: MsgText, Text: DecompressText(body, extra)}
+		t, ok := DecompressTextOK(body, extra)
+		if !ok {
+			return nil // beschadigd: liever niets dan onzin als "ontvangen" tonen
+		}
+		return &ChatMessage{Kind: MsgText, Text: t}
 	case MsgImage:
 		if opt >= len(ImgSizes) {
 			return nil
@@ -672,6 +676,14 @@ func (l *ChatLink) OnBurst(b *ChatBurst, now float64) {
 		l.peerSNR = h.SNR
 		l.PeerFreq = b.Freq
 	}
+	// Het station waarmee we praten hoort ook in de lijst "Gehoord", en blijft
+	// erin zolang er bursts van hem komen. Eerder vulde alleen een CQ die
+	// lijst, zodat hij tijdens een gesprek leeg kon blijven (23-12-2026).
+	gehoord := func() {
+		if l.peer != "" {
+			l.Heard[l.peerHash] = HeardStation{l.peer, l.peerGrid, snr, now, b.Freq}
+		}
+	}
 	switch h.Type {
 	case TypeConn:
 		call, grid := "", ""
@@ -684,8 +696,19 @@ func (l *ChatLink) OnBurst(b *ChatBurst, now float64) {
 		if l.state == StConnected && h.From != l.peerHash {
 			return // al bezet met een ander station
 		}
+		// Hetzelfde verzoek nog eens (ons CONNACK ging verloren door QSB of
+		// een botsing): opnieuw antwoorden, maar niets wissen - er kan al een
+		// bericht klaarstaan (review 24-12-2026).
+		if l.state == StConnected && h.From == l.peerHash && h.Sess == l.sess {
+			neem()
+			gehoord()
+			l.needConnAck = true
+			l.reply(now)
+			return
+		}
 		neem()
 		l.peer, l.peerHash, l.peerGrid = call, h.From, grid
+		gehoord()
 		l.sess = h.Sess
 		l.state = StConnected
 		l.resetTransfer()
@@ -694,27 +717,37 @@ func (l *ChatLink) OnBurst(b *ChatBurst, now float64) {
 		l.emit(ChatEvent{Kind: "connect", Call: l.peer, Grid: grid, SNR: snr})
 		l.reply(now)
 	case TypeConnAck:
-		if l.state == StCalling && h.From == l.peerHash {
+		// alleen het antwoord op ónze oproep, met ons sessienummer
+		if l.state == StCalling && h.From == l.peerHash && h.Sess == l.sess {
 			neem()
 			if len(b.Blocks) > 0 && b.Got[0] {
 				if c, g := parseIDBlock(b.Blocks[0]); c != "" {
 					l.peer, l.peerGrid = c, g
 				}
 			}
+			gehoord()
 			l.state = StConnected
 			l.adaptLevel()
 			l.emit(ChatEvent{Kind: "connect", Call: l.peer, Grid: l.peerGrid, SNR: snr})
 			l.reply(now)
 		}
 	case TypeDisc:
-		if h.From == l.peerHash {
+		// een DISC uit een eerdere sessie met hetzelfde station mag de
+		// huidige verbinding niet verbreken
+		if h.From == l.peerHash && h.Sess == l.sess {
 			l.closeLink("tegenstation heeft de verbinding verbroken")
 		}
 	case TypeData, TypeAck, TypePing:
-		if l.state != StConnected || h.From != l.peerHash {
+		// Ook het sessienummer moet kloppen. De korte kop controleert dat via
+		// het sessiemerk; bij de lange kop gebeurde dat niet, zodat een ACK
+		// uit een vorige sessie (zelfde ronde-ID, 2 bits) een nieuw bericht
+		// als afgeleverd kon markeren - fataal voor de postbus (review
+		// 23-12-2026).
+		if l.state != StConnected || h.From != l.peerHash || h.Sess != l.sess {
 			return
 		}
 		neem()
+		gehoord()
 		l.handleAck(h)
 		if h.Type == TypeData {
 			l.handleData(h, b)

@@ -14,7 +14,11 @@ import (
 )
 
 const (
-	ringLen = modem.FS * 40
+	// 160 s: het protocol staat bursts tot ruim 146 s toe (CHAT-N, 24 blokken)
+	// en de ontvanger leest een hele burst na de kop opnieuw vanaf het begin.
+	// Met 40 s viel zo'n lange burst stilletjes weg (zoals in KOGGE Chat 3.5.1).
+	// Kost ongeveer 15 MB.
+	ringLen = modem.FS * 160
 	wfN     = 4096
 	wfHop   = 1024
 	wfBins  = 1024 // 0..3000 Hz
@@ -318,6 +322,11 @@ func (e *Engine) windowAbs(from int64, n int) []float64 {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	if n <= 0 || n > ringLen {
+		return nil
+	}
+	// Een begin dat al overschreven is: niet stilletjes nullen teruggeven,
+	// dan zou de decoder op een half verdwenen burst rekenen.
+	if from < e.total-ringLen {
 		return nil
 	}
 	out := make([]float64, n)

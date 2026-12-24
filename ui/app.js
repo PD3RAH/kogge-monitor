@@ -1163,3 +1163,7 @@ try {
     if (t) t.value = v;
   }
 } catch (e) { }
+
+// --- SDR zoeken (1.1): de bekendste sites met online ontvangers ------------
+$("#btnSdrZoek").onclick = () => $("#sdrDlg").classList.remove("hidden");
+$("#sdrClose").onclick = $("#sdrKlaar").onclick = () => $("#sdrDlg").classList.add("hidden");

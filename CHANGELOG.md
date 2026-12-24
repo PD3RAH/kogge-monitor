@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 — beta (2026-12)
+- New: **Find SDR…** next to the favourites opens the best-known websites with online receivers (websdr.org, rx-tx.info, rx.linkfanel.net, kiwisdr.com/public and receiverbook.de), with a short note on what each one offers.
+- Decoder fixes from KOGGE Chat 3.5.1: damaged compressed text is rejected instead of shown as garbage, the notch filter no longer hangs on empty input, and an old session's acknowledgements are recognised as such.
+- Long bursts (up to the 146 s the protocol allows) are no longer lost: the receive buffer now holds 160 s.
+- More robust Windows audio input: return values are checked, buffers are only freed once the driver has returned them, and a sound device that has disappeared gives a clear message instead of silently switching to the default device.
+- Ctrl+C or a stop signal closes the Monitor as neatly as closing the window.
+- The News button points to the new news page.
+
 ## 1.0.1 — beta, hotfix (2026-12)
 - Fixed: on some PCs the window showed "127.0.0.1 refused to connect" right after starting. When Edge or Chrome handed the window over to a browser that was already running (for example with Startup boost), the Monitor thought the window had closed and stopped. It now stays running as long as the window is connected, like KOGGE Chat.
 - A crash is now written to `kogge.log` instead of being lost.

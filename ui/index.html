@@ -50,7 +50,7 @@
         <option value="CHAT-M">alleen midden (300 Hz)</option>
         <option value="CHAT-N">alleen smal (187,5 Hz)</option>
       </select></label>
-      <a class="hbtn" id="btnNieuws" href="https://koggemode.org/werk.html" target="_blank" rel="noopener" hidden>Nieuws</a>
+      <a class="hbtn" id="btnNieuws" href="https://koggemode.org/nieuws.html" target="_blank" rel="noopener" hidden>Nieuws</a>
       <select id="hdrTaal" class="taalkeus" title="Taal · Language · Sprache · Langue · Idioma · Lingua" data-noi18n>
         <option value="nl">NL</option><option value="en">EN</option><option value="de">DE</option><option value="fr">FR</option><option value="es">ES</option><option value="it">IT</option>
       </select>
@@ -85,6 +85,7 @@
     <button class="sbtn" id="postZet">Zet</button>
     <button class="sbtn" id="favBewaar" title="Deze SDR bewaren als favoriet">★ Bewaar</button>
     <button class="sbtn" id="favOpen" title="De website van deze SDR openen">Open SDR</button>
+    <button class="sbtn" id="btnSdrZoek" title="De bekendste websites met online ontvangers">SDR zoeken…</button>
     <span class="scheid"></span>
     <span class="bandtxt" id="postTxt">—</span>
   </div>
@@ -277,6 +278,28 @@
   </div>
 </div>
 
+<div id="sdrDlg" class="modal hidden">
+  <div class="dialog" style="width:640px">
+    <div class="dhead"><h2>Online SDR zoeken</h2><button class="x" id="sdrClose">×</button></div>
+    <div class="sbody">
+      <p class="wintro">Hier vind je ontvangers waar de Monitor mee kan luisteren. Kies er een dicht bij het station dat je wilt horen, of juist ver weg om te zien hoe ver je komt.</p>
+      <div class="sdrlijst">
+        <div class="sdrkaart"><div><b data-noi18n>websdr.org</b> <span class="sdrsoort" data-noi18n>WebSDR</span><p>De lijst van WebSDR-ontvangers, met de bekende ontvanger van de Universiteit Twente.</p></div>
+          <a class="sbtn" href="https://www.websdr.org/" target="_blank" rel="noopener">Openen ↗</a></div>
+        <div class="sdrkaart"><div><b data-noi18n>rx-tx.info</b> <span class="sdrsoort" data-noi18n>WebSDR · KiwiSDR · OpenWebRX</span><p>Wereldkaart met online ontvangers van allerlei soorten bij elkaar.</p></div>
+          <a class="sbtn" href="https://rx-tx.info/map-sdr-points" target="_blank" rel="noopener">Openen ↗</a></div>
+        <div class="sdrkaart"><div><b data-noi18n>rx.linkfanel.net</b> <span class="sdrsoort" data-noi18n>KiwiSDR</span><p>Kaart van de openbare KiwiSDR's; je ziet meteen waar er plaats vrij is.</p></div>
+          <a class="sbtn" href="http://rx.linkfanel.net/" target="_blank" rel="noopener">Openen ↗</a></div>
+        <div class="sdrkaart"><div><b data-noi18n>kiwisdr.com/public</b> <span class="sdrsoort" data-noi18n>KiwiSDR</span><p>De officiële lijst van openbare KiwiSDR's, met plaats en antenne.</p></div>
+          <a class="sbtn" href="http://kiwisdr.com/public/" target="_blank" rel="noopener">Openen ↗</a></div>
+        <div class="sdrkaart"><div><b data-noi18n>receiverbook.de</b> <span class="sdrsoort" data-noi18n>OpenWebRX</span><p>Kaart en lijst van OpenWebRX-ontvangers.</p></div>
+          <a class="sbtn" href="https://www.receiverbook.de/" target="_blank" rel="noopener">Openen ↗</a></div>
+      </div>
+      <p class="note"><b>Zo verder:</b> stem de SDR af op de dialfrequentie van KOGGE Chat, in USB. Klik daarna op <b>SDR-tabblad delen…</b> en vul locator en dial in. Met <b>★ Bewaar</b> staat hij de volgende keer bij je favorieten.</p>
+    </div>
+    <div class="dfoot"><button class="primary" id="sdrKlaar">Klaar</button></div>
+  </div>
+</div>
 <div id="identDlg" class="modal hidden">
   <div class="dialog" style="width:520px">
     <div class="dhead"><h2>Wie luistert er?</h2></div>

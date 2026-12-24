@@ -5,15 +5,17 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strconv"
+	"syscall"
 	"time"
 )
 
 const defaultPort = 47327 // eigen poort, naast KOGGE Chat (47325)
 
 // Versie van KOGGE Monitor.
-const Versie = "1.0.1"
+const Versie = "1.1.0"
 
 func main() {
 	port := flag.Int("port", defaultPort, "HTTP-poort (localhost)")
@@ -45,6 +47,17 @@ func main() {
 	}
 	log.Println("KOGGE Monitor gestart op", url)
 	eng.Start()
+	// Ctrl+C of een stopsignaal: net zo netjes stoppen als bij het sluiten
+	// van het venster, met de CAT-poort dicht (zoals KOGGE Chat 3.5.1).
+	sig := make(chan os.Signal, 1)
+	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
+	go func() {
+		<-sig
+		log.Println("stopsignaal ontvangen; KOGGE Monitor sluit af")
+		eng.Halt()
+		eng.rig.Close()
+		os.Exit(0)
+	}()
 	if *noWin {
 		println("KOGGE Monitor draait op", url)
 		select {}
