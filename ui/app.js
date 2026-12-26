@@ -263,7 +263,7 @@ function onState(s) {
   $("#lvl").style.width = lv + "%";
   $("#lvlTxt").textContent = (s.level > -100 ? s.level.toFixed(0) : "--") + " dB";
   if (s.level > peakLvl || Date.now() - peakAt > 4000) { peakLvl = s.level; peakAt = Date.now(); }
-  $("#lvlPk").textContent = peakLvl > -100 ? "piek " + peakLvl.toFixed(0) : "—";
+  $("#lvlPk").textContent = peakLvl > -100 ? Tf("piek {0}", peakLvl.toFixed(0)) : "—";
   $("#myCall").textContent = s.postID || "—";
   $("#myGrid").textContent = s.postGrid || "";
   toonPost(s);
@@ -288,6 +288,13 @@ let bursts = [], msgSeen = 0;
 let lijstGewist = false;
 function fmtF(v, n) { return (v >= 0 ? "+" : "") + v.toFixed(n); }
 
+// De kern geeft een roepnaam, "allen", of "merk 37" zolang de roepnaam van een
+// korte kop nog niet bekend is.
+function vertaalNaam(s) {
+  if (s === "allen") return T("allen");
+  const m = /^merk (\d+)$/.exec(s || "");
+  return m ? Tf("merk {0}", m[1]) : s;
+}
 function burstRow(e) {
   const mine = e.mine ? ' class="mine"' : "";
   const snr = e.hdrOK || e.snr ? (k => `<span class="wimpel" style="background:${k.bg};color:${k.fg}">${fmtF(e.snr, 1)}</span>`)(snrKleur(e.snr)) : "—";
@@ -297,8 +304,8 @@ function burstRow(e) {
     <td>${Math.round(e.freq)}</td>
     <td class="snr">${snr}</td>
     <td class="typ">${esc(e.type)}</td>
-    <td class="call">${esc(e.from)}${e.mine ? " ★" : ""}</td>
-    <td>${esc(e.to)}</td>
+    <td class="call">${esc(vertaalNaam(e.from))}${e.mine ? " ★" : ""}</td>
+    <td>${esc(vertaalNaam(e.to))}</td>
     <td>${e.hdrOK ? e.level : "—"}</td>
     <td class="${e.badBlk ? "bad" : ""}">${esc(e.blocks)}</td>
     <td class="note">${esc(vertaalNoot(e.note))}</td></tr>`;
@@ -369,7 +376,7 @@ function onMsg(m) {
     return;
   }
   // een foto komt in stukken binnen: dezelfde regel bijwerken tot hij compleet is
-  const html = kop + `<div class="m">foto ${m.w}×${m.h}${m.partial ? " · nog bezig…" : ""}</div>` +
+  const html = kop + `<div class="m">${Tf("foto {0}", `${m.w}×${m.h}`)}${m.partial ? " · " + T("nog bezig…") : ""}</div>` +
     `<img class="rxfoto" src="${m.png}" alt="foto" title="Klik om groot te bekijken">`;
   if (fotoRegel && fotoVan === m.from) fotoRegel.innerHTML = html;
   else { fotoRegel = msgLine(m.mine ? "me" : "them", html); fotoVan = m.from; }
@@ -413,7 +420,7 @@ async function pollMon() {
           const w = l ? (k => `<span class="wimpel" style="background:${k.bg};color:${k.fg}">${fmtF(l.snr, 0)}</span>`)(snrKleur(l.snr))
             : `<span class="wimpel geen">—</span>`;
           const plek = l ? [l.prof ? l.prof.replace("CHAT-", "") : "", l.freq ? Math.round(l.freq) : ""].filter(Boolean).join(" · ") : "";
-          return `<div class="hrd${jij ? " peer" : ""}"${l ? ` title="laatst ${esc(l.utc || "")}"` : ""}>${w}<b class="call">${esc(c)}</b>` +
+          return `<div class="hrd${jij ? " peer" : ""}"${l ? ` title="${esc(Tf("laatst {0}", l.utc || ""))}"` : ""}>${w}<b class="call">${esc(c)}</b>` +
             `${jij ? '<span class="jij">jij</span>' : ""}<span class="spacer"></span><span class="plek">${esc(plek)}</span></div>`;
         }).join("")
       : `<div class="empty">nog geen roepnamen</div>`;
