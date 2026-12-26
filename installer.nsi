@@ -1,4 +1,4 @@
-Unicode true
+﻿Unicode true
 !include "MUI2.nsh"
 !define APPNAME "KOGGE Monitor"
 !define VERSION "1.1.0"

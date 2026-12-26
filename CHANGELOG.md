@@ -12,6 +12,7 @@
 - A notice when the audio input is overloaded.
 - Two sound devices with the same name can now be told apart: the second one gets "(2)".
 - Ctrl+C or a stop signal closes the Monitor as neatly as closing the window.
+- The installer shows accented letters correctly, also when it is built on Windows.
 - The News button points to the new news page.
 - The browser's own translate function is switched off for the Monitor screen, so texts no longer jump between two translations.
 
