@@ -889,7 +889,7 @@ h3.sub{font-size:13px;margin:14px 0 6px}
   padding:3px 6px;border:1px solid var(--line2);border-radius:6px}
 .favrij .url{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .swlblok{flex:1 1 auto;min-height:120px;display:flex;flex-direction:column}
-.swlblok a.sbtn{text-decoration:none;margin-left:4px}
+.swlblok a.sbtn{color:var(--amber);text-decoration:none;margin-left:4px}
 .swllijst{overflow:auto;flex:1 1 auto;min-height:60px;max-height:260px}
 .swlrij{display:flex;align-items:center;gap:6px;font-size:12px;padding:2px 0;border-bottom:1px solid var(--line)}
 .swlrij .t{font-family:"Martian Mono",Consolas,monospace;color:var(--dim);font-size:11px}
@@ -904,7 +904,7 @@ h3.sub{font-size:13px;margin:14px 0 6px}
 .statstbl td small{color:var(--dim);margin-left:1px}
 .statstbl tr.demo{opacity:.55}
 #statsDlg .dhead{display:flex;align-items:center;gap:8px}
-main{grid-template-rows:auto auto clamp(130px,27vh,270px) auto minmax(0,1fr)}
+main{grid-template-rows:auto auto min(var(--wfh,clamp(130px,27vh,270px)),50vh) auto minmax(0,1fr)}
 #bandRow.bandtabs button{white-space:nowrap}
 .postbalk{padding:0 2px 2px}
 .rxfoto{display:block;margin-top:5px;max-width:260px;width:100%;border-radius:6px;cursor:zoom-in;border:1px solid var(--line2)}
@@ -958,3 +958,23 @@ header #btnNieuws.nieuw:hover{background:#ff9d33;border-color:#fff}
 .sdrkaart p{margin:3px 0 0;font-size:13px;opacity:.85}
 .sdrsoort{font-size:11px;opacity:.7;margin-left:6px}
 .sdrkaart .sbtn{flex:none;text-decoration:none}
+
+/* waterval in hoogte verstelbaar (sleepgreep onderaan), zoals in KOGGE Chat */
+.wfwrap{position:relative}
+.wfgreep{position:absolute;left:0;right:0;bottom:0;height:9px;cursor:ns-resize;z-index:5;touch-action:none;
+  background:linear-gradient(#9fb3d1,#9fb3d1) center/44px 3px no-repeat}
+.wfgreep:hover{background-color:rgba(127,160,200,.25)}
+/* Knoppen en keuzelijsten in de kop iets smaller, anders drukken ze de klok weg */
+header#top #btnHandleiding{text-decoration:none}
+header#top #btnNieuws{text-decoration:none;padding:3px 10px;font-size:12.5px}
+@media (max-width:1560px){
+  header#top .hrow .hbtn:not(.icoon){padding-left:9px;padding-right:9px;font-size:12.5px}
+  header#top #hdrIn{max-width:150px}
+  header#top #hdrProfile{max-width:135px}
+}
+@media (min-width:1051px) and (max-width:1480px){ header#top .hdrfreq .freq{font-size:28px} }
+/* linkerkolom inklapbaar, zoals in KOGGE Chat */
+.klapknop{padding:0 7px;font-size:11px;line-height:20px;margin-right:2px}
+body.linksdicht .kolom.links{display:none}
+@media (min-width:1051px){ body.linksdicht .werk{grid-template-columns:minmax(0,1fr) 310px} }
+@media (min-width:1051px) and (max-width:1320px){ body.linksdicht .werk{grid-template-columns:minmax(0,1fr) 260px} }

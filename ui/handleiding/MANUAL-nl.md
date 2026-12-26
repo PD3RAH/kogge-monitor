@@ -1,6 +1,6 @@
 # KOGGE Monitor — handleiding (bèta)
 
-KOGGE Monitor 1.0 · Richard A. Hendriksen, PD3RAH · https://koggemode.org
+KOGGE Monitor 1.1 · Richard A. Hendriksen, PD3RAH · https://koggemode.org
 
 Andere talen: [English](MANUAL-en.md) · [Deutsch](MANUAL-de.md) · [Français](MANUAL-fr.md) · [Español](MANUAL-es.md)
 
@@ -116,13 +116,13 @@ die van jezelf.
 
 | Deel | Wat je ziet |
 |---|---|
-| Bovenbalk | je luisterpost, de UTC-klok, de knoppen **SDR-tabblad delen**, **Demo**, **WAV openen…**, **Wissen**, **Instellingen**, **Uitleg**, feedback, volledig scherm en dag/nacht. Daaronder de audiobron, op welke profielen gezocht wordt, de taal en het signaallampje |
+| Bovenbalk | je luisterpost, de UTC-klok, de knoppen **SDR-tabblad delen**, **Demo**, **WAV openen…**, **Wissen**, **Instellingen**, **Handleiding**, feedback, volledig scherm en dag/nacht. Daaronder de audiobron, op welke profielen gezocht wordt, de taal en het signaallampje |
 | Bandbalk | de banden, helderheid en contrast, het kleurenpalet, **Piek**, **2D/3D** en **Wissen** voor de waterval |
 | Luisterpost | favorieten, locator en dial van de SDR, **Zet**, **★ Bewaar**, **Open SDR** |
-| Waterval | het audiospectrum van 250 tot 2500 Hz, met de spectrumcurve erboven (zie hoofdstuk 7) |
+| Waterval | het audiospectrum van 250 tot 2500 Hz, met de spectrumcurve erboven (zie hoofdstuk 7) Sleep de onderrand om hem hoger of lager te maken |
 | Audio van de SDR | het ingangsniveau |
 | Meeluisteren | de tellers (zie hoofdstuk 8) |
-| Meegelezen | elk bericht dat compleet binnenkwam |
+| Meegelezen | elk bericht dat compleet binnenkwam. Met **◀** voor de kop klap je de linkerkolom in, zodat er meer ruimte is; met **▶** komt hij terug |
 | Opgevangen bursts | elke gedecodeerde uitzending, nieuwste bovenaan (zie hoofdstuk 8) |
 | Nu in de lucht | wie de stationskaart het afgelopen halfuur zag zenden, met band, frequentie en profiel. Een klik zet band en dial van de luisterpost zo dat het station in de waterval valt; zet de online SDR daarna met de hand op de genoemde dial |
 | Gehoord | de stations die de Monitor kent; klik voor de statistiek |
@@ -145,6 +145,8 @@ minuten verdwijnt hij. In 2D markeert een lichte baan de breedte van de burst.
 - **Kleurenpalet** — Elfsteden, Spectrum, Vuur, Viridis (geschikt bij kleurenblindheid) of Grijs.
 - **Piek** — houdt in de spectrumcurve de hoogste waarde vast, handig om een zwak signaal terug te
   vinden.
+- **Hoger of lager** — sleep het streepje onderaan de waterval. *Dubbelklik* erop zet de gewone hoogte
+  terug. De Monitor onthoudt je keuze.
 - **2D / 3D** — de 3D-waterval toont het spectrum als landschap: sterke signalen zijn bergen.
   *Sleep* om te draaien en te kantelen, *scroll* om in of uit te zoomen, *dubbelklik* voor de
   beginstand. Met **Hoogte** bepaal je hoe hoog de bergen worden. De Monitor onthoudt je keuze.

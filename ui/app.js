@@ -1099,11 +1099,54 @@ document.getElementById("btnNieuws").addEventListener("click", () => {
     body: JSON.stringify({ cmd: "nieuwsGezien" }) }).catch(() => {});
 });
 
-// --- de knop Uitleg: de handleiding in de taal van het scherm ---------------
+// --- de knop Handleiding: de handleiding in de taal van het scherm ---------------
 // (Italiaans heeft nog geen eigen handleiding; die pagina valt terug op Engels)
-document.getElementById("btnUitleg").addEventListener("click", e => {
+document.getElementById("btnHandleiding").addEventListener("click", e => {
   e.currentTarget.href = "uitleg.html?taal=" + (typeof TAALNU === "string" ? TAALNU : "nl");
 });
+
+// --- linkerkolom in- en uitklappen; de stand wordt onthouden ----------------
+(function () {
+  const k = $("#btnLinksKlap");
+  const zet = dicht => {
+    document.body.classList.toggle("linksdicht", dicht);
+    k.textContent = dicht ? "▶" : "◀";
+    k.setAttribute("aria-expanded", String(!dicht));
+  };
+  try { zet(localStorage.getItem("koggeLinksDicht") === "1"); } catch (e) { }
+  k.onclick = () => {
+    const dicht = !document.body.classList.contains("linksdicht");
+    zet(dicht);
+    try { localStorage.setItem("koggeLinksDicht", dicht ? "1" : ""); } catch (e) { }
+  };
+})();
+
+// --- waterval hoger of lager slepen; de hoogte wordt onthouden --------------
+(function () {
+  const g = $("#wfGreep"), w = $("#wfWrap"), stijl = document.documentElement.style;
+  let hoogte = 0; // 0 = de gewone hoogte
+  const zet = h => {
+    hoogte = h;
+    if (h) stijl.setProperty("--wfh", h + "px"); else stijl.removeProperty("--wfh");
+  };
+  const bewaar = () => { try { localStorage.setItem("koggeWfHoogte", hoogte ? String(hoogte) : ""); } catch (e) { } };
+  try { const h = +localStorage.getItem("koggeWfHoogte"); if (h > 0) zet(h); } catch (e) { }
+  let sleep = null;
+  g.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    sleep = { y: e.clientY, h: w.getBoundingClientRect().height };
+    g.setPointerCapture(e.pointerId);
+  });
+  g.addEventListener("pointermove", e => {
+    if (!sleep || e.clientY === sleep.y) return;
+    const max = Math.max(120, Math.round(window.innerHeight * 0.5)); // zelfde grens als in style.css
+    zet(Math.max(120, Math.min(max, Math.round(sleep.h + e.clientY - sleep.y))));
+  });
+  const los = () => { if (sleep) { sleep = null; bewaar(); } };
+  g.addEventListener("pointerup", los);
+  g.addEventListener("pointercancel", los);
+  g.addEventListener("dblclick", () => { zet(0); bewaar(); });
+})();
 
 // --- nu in de lucht ---------------------------------------------------------
 // De stations die de stationskaart het afgelopen halfuur zag zenden, zoals in

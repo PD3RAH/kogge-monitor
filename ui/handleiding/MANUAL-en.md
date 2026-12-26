@@ -1,6 +1,6 @@
 # KOGGE Monitor — manual (beta)
 
-KOGGE Monitor 1.0 · Richard A. Hendriksen, PD3RAH · https://koggemode.org
+KOGGE Monitor 1.1 · Richard A. Hendriksen, PD3RAH · https://koggemode.org
 
 Other languages: [Nederlands](MANUAL-nl.md) · [Deutsch](MANUAL-de.md) · [Français](MANUAL-fr.md) · [Español](MANUAL-es.md)
 
@@ -114,13 +114,13 @@ Note: if you listen through an SDR in, say, Andorra, enter the locator of Andorr
 
 | Part | What you see |
 |---|---|
-| Top bar | your listening post, the UTC clock, the buttons **Share SDR tab…**, **Demo**, **Open WAV…**, **Clear**, **Settings**, **Help**, feedback, full screen and day/night. Below: the audio source, which profiles are searched, the language and the signal lamp |
+| Top bar | your listening post, the UTC clock, the buttons **Share SDR tab…**, **Demo**, **Open WAV…**, **Clear**, **Settings**, **Manual**, feedback, full screen and day/night. Below: the audio source, which profiles are searched, the language and the signal lamp |
 | Band bar | the bands, brightness and contrast, the colour palette, **Peak**, **2D/3D** and **Clear** for the waterfall |
 | Listening post | favourites, locator and dial of the SDR, **Set**, **★ Save**, **Open SDR** |
-| Waterfall | the audio spectrum from 250 to 2500 Hz, with the spectrum curve above it (see chapter 7) |
+| Waterfall | the audio spectrum from 250 to 2500 Hz, with the spectrum curve above it (see chapter 7) Drag the bottom edge to make it taller or shorter |
 | Audio from the SDR | the input level |
 | Listening in | the counters (see chapter 8) |
-| Read along | every message that arrived complete |
+| Read along | every message that arrived complete. Use **◀** in front of the heading to collapse the left column and gain space; **▶** brings it back |
 | Caught bursts | every decoded transmission, newest at the top (see chapter 8) |
 | On the air now | who the station map saw transmitting in the last half hour, with band, frequency and profile. A click sets band and dial of the listening post so the station falls in the waterfall; then tune the online SDR by hand to the dial shown |
 | Heard | the stations the Monitor knows; click for statistics |
@@ -141,6 +141,8 @@ minutes it disappears. In 2D a light band marks the width of the burst.
 - **Bright** and **Contrast** — adjust the waterfall to the noise of the SDR.
 - **Colour palette** — Elfsteden, Spectrum, Fire, Viridis (suitable for colour blindness) or Grey.
 - **Peak** — holds the highest value in the spectrum curve, handy for finding a weak signal again.
+- **Taller or shorter** — drag the small bar at the bottom of the waterfall. *Double-click* it for the
+  normal height. The Monitor remembers your choice.
 - **2D / 3D** — the 3D waterfall shows the spectrum as a landscape: strong signals are mountains.
   *Drag* to rotate and tilt, *scroll* to zoom in or out, *double-click* for the starting view.
   **Height** sets how high the mountains get. The Monitor remembers your choice.

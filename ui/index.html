@@ -31,7 +31,7 @@
       <input type="file" id="wavFile" accept=".wav,audio/wav" class="hidden">
       <button class="hbtn" id="btnClear">Wissen</button>
       <button class="hbtn" id="btnSettings">Instellingen</button>
-      <a class="hbtn" id="btnUitleg" href="uitleg.html?taal=nl" target="_blank" rel="noopener" title="De handleiding van KOGGE Monitor">Uitleg</a>
+      <a class="hbtn" id="btnHandleiding" href="uitleg.html?taal=nl" target="_blank" rel="noopener" title="De handleiding van KOGGE Monitor">Handleiding</a>
       <a class="hbtn icoon" id="btnFeedback" href="https://koggemode.org/feedback.php" target="_blank" rel="noopener" title="Feedback: een fout melden of een idee sturen" aria-label="Feedback">
         <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>
       </a>
@@ -92,6 +92,7 @@
     <span class="bandtxt" id="postTxt">—</span>
   </div>
   <div class="wfwrap wfpanel" id="wfWrap">
+    <div class="wfgreep" id="wfGreep" title="Sleep om de waterval hoger of lager te maken; dubbelklik zet hem terug"></div>
     <canvas id="wfScale" height="18"></canvas>
     <canvas id="spec" height="56"></canvas>
     <div class="wfstack">
@@ -133,7 +134,7 @@
 
     <section class="kolom midden">
       <div class="msgdeel">
-        <h2 class="kop">Meegelezen<span class="hint">elk bericht dat compleet binnenkwam</span>
+        <h2 class="kop"><button class="sbtn klapknop" id="btnLinksKlap" title="Linkerkolom in- of uitklappen">◀</button><span>Meegelezen</span><span class="hint">elk bericht dat compleet binnenkwam</span>
           <span class="spacer"></span><button class="sbtn" id="btnClearMsg">Wissen</button></h2>
         <div id="msgLog" class="rxtext"></div>
       </div>

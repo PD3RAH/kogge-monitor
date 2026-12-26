@@ -1,6 +1,6 @@
 # KOGGE Monitor — manual (beta)
 
-KOGGE Monitor 1.0 · Richard A. Hendriksen, PD3RAH · https://koggemode.org
+KOGGE Monitor 1.1 · Richard A. Hendriksen, PD3RAH · https://koggemode.org
 
 Otros idiomas: [Nederlands](MANUAL-nl.md) · [English](MANUAL-en.md) · [Deutsch](MANUAL-de.md) · [Français](MANUAL-fr.md)
 
@@ -118,13 +118,13 @@ no el suyo.
 
 | Parte | Lo que ve |
 |---|---|
-| Barra superior | su puesto de escucha, el reloj UTC, los botones **Compartir pestaña SDR…**, **Demo**, **Abrir WAV…**, **Borrar**, **Ajustes**, **Ayuda**, comentarios, pantalla completa y día/noche. Debajo: la fuente de audio, en qué perfiles se busca, el idioma y el indicador de señal |
+| Barra superior | su puesto de escucha, el reloj UTC, los botones **Compartir pestaña SDR…**, **Demo**, **Abrir WAV…**, **Borrar**, **Ajustes**, **Manual**, comentarios, pantalla completa y día/noche. Debajo: la fuente de audio, en qué perfiles se busca, el idioma y el indicador de señal |
 | Barra de bandas | las bandas, brillo y contraste, la paleta de colores, **Pico**, **2D/3D** y **Borrar** para la cascada |
 | Puesto de escucha | favoritos, locator y dial del SDR, **Fijar**, **★ Guardar**, **Abrir SDR** |
-| Cascada | el espectro de audio de 250 a 2500 Hz, con la curva de espectro encima (vea el capítulo 7) |
+| Cascada | el espectro de audio de 250 a 2500 Hz, con la curva de espectro encima (vea el capítulo 7) Arrastre el borde inferior para hacerla más alta o más baja |
 | Audio del SDR | el nivel de entrada |
 | Escucha | los contadores (vea el capítulo 8) |
-| Mensajes leídos | cada mensaje que llegó completo |
+| Mensajes leídos | cada mensaje que llegó completo. Con **◀** delante del título contrae la columna izquierda y gana espacio; **▶** la vuelve a mostrar |
 | Ráfagas captadas | cada transmisión decodificada, la más reciente arriba (vea el capítulo 8) |
 | En el aire ahora | quién vio transmitir el mapa de estaciones en la última media hora, con banda, frecuencia y perfil. Un clic ajusta la banda y el dial del puesto de escucha para que la estación caiga en la cascada; después sintonice el SDR en línea a mano en el dial indicado |
 | Escuchados | las estaciones que conoce el Monitor; clic para las estadísticas |
@@ -146,6 +146,8 @@ los diez minutos desaparece. En 2D una franja clara marca el ancho de la ráfaga
 - **Paleta de colores** — Elfsteden, Spectrum, Fuego, Viridis (apta para daltonismo) o Gris.
 - **Pico** — retiene el valor más alto en la curva de espectro, útil para volver a encontrar una
   señal débil.
+- **Más alta o más baja** — arrastre la pequeña barra de la parte inferior de la cascada. Un *doble clic*
+  en ella restablece la altura normal. El Monitor recuerda su elección.
 - **2D / 3D** — la cascada 3D muestra el espectro como un paisaje: las señales fuertes son montañas.
   *Arrastre* para girar e inclinar, *desplace la rueda* para acercar o alejar, *doble clic* para la
   vista inicial. **Altura** fija lo altas que son las montañas. El Monitor recuerda su elección.

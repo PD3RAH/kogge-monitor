@@ -1,6 +1,6 @@
 # KOGGE Monitor — Anleitung (Beta)
 
-KOGGE Monitor 1.0 · Richard A. Hendriksen, PD3RAH · https://koggemode.org
+KOGGE Monitor 1.1 · Richard A. Hendriksen, PD3RAH · https://koggemode.org
 
 Andere Sprachen: [Nederlands](MANUAL-nl.md) · [English](MANUAL-en.md) · [Français](MANUAL-fr.md) · [Español](MANUAL-es.md)
 
@@ -117,13 +117,13 @@ deinen eigenen.
 
 | Teil | Was du siehst |
 |---|---|
-| Obere Leiste | dein Hörposten, die UTC-Uhr, die Knöpfe **SDR-Tab teilen…**, **Demo**, **WAV öffnen…**, **Löschen**, **Einstellungen**, **Hilfe**, Feedback, Vollbild und Tag/Nacht. Darunter die Audioquelle, auf welchen Profilen gesucht wird, die Sprache und die Signallampe |
+| Obere Leiste | dein Hörposten, die UTC-Uhr, die Knöpfe **SDR-Tab teilen…**, **Demo**, **WAV öffnen…**, **Löschen**, **Einstellungen**, **Anleitung**, Feedback, Vollbild und Tag/Nacht. Darunter die Audioquelle, auf welchen Profilen gesucht wird, die Sprache und die Signallampe |
 | Bandleiste | die Bänder, Helligkeit und Kontrast, die Farbpalette, **Spitze**, **2D/3D** und **Löschen** für den Wasserfall |
 | Hörposten | Favoriten, Locator und Dial des SDR, **Setzen**, **★ Merken**, **SDR öffnen** |
-| Wasserfall | das Audiospektrum von 250 bis 2500 Hz, mit der Spektrumkurve darüber (siehe Kapitel 7) |
+| Wasserfall | das Audiospektrum von 250 bis 2500 Hz, mit der Spektrumkurve darüber (siehe Kapitel 7) Ziehe den unteren Rand, um ihn höher oder niedriger zu machen |
 | Audio vom SDR | der Eingangspegel |
 | Mithören | die Zähler (siehe Kapitel 8) |
-| Mitgelesen | jede vollständig angekommene Nachricht |
+| Mitgelesen | jede vollständig angekommene Nachricht. Mit **◀** vor der Überschrift klappst du die linke Spalte ein und gewinnst Platz; **▶** holt sie zurück |
 | Empfangene Bursts | jede dekodierte Aussendung, die neueste oben (siehe Kapitel 8) |
 | Jetzt in der Luft | wen die Stationskarte in der letzten halben Stunde senden sah, mit Band, Frequenz und Profil. Ein Klick stellt Band und Dial des Hörpostens so ein, dass die Station im Wasserfall liegt; stelle den Online-SDR danach von Hand auf das genannte Dial |
 | Gehört | die Stationen, die der Monitor kennt; Klick für die Statistik |
@@ -147,6 +147,8 @@ Bursts.
 - **Farbpalette** — Elfsteden, Spectrum, Feuer, Viridis (geeignet bei Farbenblindheit) oder Grau.
 - **Spitze** — hält in der Spektrumkurve den höchsten Wert fest, praktisch, um ein schwaches Signal
   wiederzufinden.
+- **Höher oder niedriger** — ziehe den kleinen Strich unten am Wasserfall. Ein *Doppelklick* darauf
+  stellt die normale Höhe wieder her. Der Monitor merkt sich deine Wahl.
 - **2D / 3D** — der 3D-Wasserfall zeigt das Spektrum als Landschaft: starke Signale sind Berge.
   *Ziehen* zum Drehen und Kippen, *Scrollen* zum Zoomen, *Doppelklick* für die Anfangsansicht. Mit
   **Höhe** bestimmst du, wie hoch die Berge werden. Der Monitor merkt sich deine Wahl.
