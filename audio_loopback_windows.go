@@ -256,7 +256,7 @@ func (a *loopIn) Start(dev string, cb func([]float64, int)) error {
 func (a *loopIn) run(idx uint32, cb func([]float64, int), start chan error) {
 	defer close(a.done)
 	// COM wil per draad geïnitialiseerd worden, en de opname draait hier
-	syscall.Syscall(pCoInitializeEx.Addr(), 2, 0, 6, 0)
+	pCoInitializeEx.Call(0, 6)
 	defer pCoUninitialize.Call()
 
 	dev, err := openRender(idx)
