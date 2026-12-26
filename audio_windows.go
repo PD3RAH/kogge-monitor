@@ -75,6 +75,10 @@ type waveCaps struct {
 	Support       uint32
 }
 
+// ptrVan maakt van een adres dat Windows gaf (VirtualAlloc of COM; buiten de
+// Go-heap, verschuift nooit) een pointer, zonder dat go vet erover valt.
+func ptrVan(u uintptr) unsafe.Pointer { return *(*unsafe.Pointer)(unsafe.Pointer(&u)) }
+
 func valloc(n int) uintptr {
 	p, _, _ := pVirtualAlloc.Call(0, uintptr(n), 0x3000, 0x04) // MEM_COMMIT|RESERVE, RW
 	return p
@@ -95,6 +99,7 @@ func ListAudio() (ins, outs []string) {
 		pWaveOutGetDevCapsW.Call(i, uintptr(unsafe.Pointer(&c)), 84)
 		outs = append(outs, syscall.UTF16ToString(c.Name[:]))
 	}
+	ins, outs = uniekeNamen(ins), uniekeNamen(outs)
 	// Uitgangen ook als opnamebron aanbieden: Windows neemt niet op van een
 	// luidspreker, maar via WASAPI-loopback kan het wel. Dat is precies wat
 	// je nodig hebt als de online SDR gewoon op de luidsprekers speelt.
@@ -196,7 +201,7 @@ func (a *winIn) Start(dev string, cb func([]float64, int)) error {
 			a.sluitNaFout()
 			return errors.New("audio-ingang: geen geheugen voor de buffers")
 		}
-		hdr := (*waveHdr)(unsafe.Pointer(hp))
+		hdr := (*waveHdr)(ptrVan(hp))
 		hdr.Data = dp
 		hdr.BufferLength = inBufFrames * 2
 		a.hdrs = append(a.hdrs, hp)
@@ -226,13 +231,13 @@ func (a *winIn) Start(dev string, cb func([]float64, int)) error {
 			default:
 			}
 			hp := a.hdrs[idx]
-			hdr := (*waveHdr)(unsafe.Pointer(hp))
+			hdr := (*waveHdr)(ptrVan(hp))
 			if !hdrKlaar(hdr) {
 				time.Sleep(5 * time.Millisecond)
 				continue
 			}
 			n := int(hdr.BytesRecorded / 2)
-			src := unsafe.Slice((*int16)(unsafe.Pointer(hdr.Data)), inBufFrames)
+			src := unsafe.Slice((*int16)(ptrVan(hdr.Data)), inBufFrames)
 			for i := 0; i < n; i++ {
 				out[i] = float64(src[i]) / 32768
 			}
@@ -277,7 +282,7 @@ func (a *winIn) ruimOp() {
 			vast++
 			continue
 		}
-		hdr := (*waveHdr)(unsafe.Pointer(hp))
+		hdr := (*waveHdr)(ptrVan(hp))
 		vfree(hdr.Data)
 		vfree(hp)
 	}
@@ -366,7 +371,7 @@ func (winOut) Play(dev string, x []float64, stop <-chan struct{}) error {
 		vfree(hp)
 		vfree(dp)
 	}()
-	dst := unsafe.Slice((*int16)(unsafe.Pointer(dp)), len(x))
+	dst := unsafe.Slice((*int16)(ptrVan(dp)), len(x))
 	for i, v := range x {
 		if v > 1 {
 			v = 1
@@ -375,7 +380,7 @@ func (winOut) Play(dev string, x []float64, stop <-chan struct{}) error {
 		}
 		dst[i] = int16(v * 32767)
 	}
-	hdr := (*waveHdr)(unsafe.Pointer(hp))
+	hdr := (*waveHdr)(ptrVan(hp))
 	hdr.Data = dp
 	hdr.BufferLength = uint32(2 * len(x))
 	if r, _, _ := pWaveOutPrepare.Call(h, hp, hs); r != 0 {

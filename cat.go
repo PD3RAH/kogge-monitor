@@ -119,19 +119,48 @@ func (r *icomRig) readFrame(timeout time.Duration) ([]byte, error) {
 	return nil, errors.New("time-out CI-V")
 }
 
-func (r *icomRig) do(payload ...byte) ([]byte, error) {
+// wachtOp stuurt een commando en leest antwoorden tot er één komt dat past.
+// Een laat antwoord op een eerdere vraag (bijvoorbeeld een meterstand die net
+// na de time-out binnenkwam) wordt overgeslagen in plaats van als antwoord op
+// dit commando te gelden (zoals KOGGE Chat, review 24-12-2026).
+func (r *icomRig) wachtOp(past func(f []byte) bool, payload ...byte) ([]byte, error) {
 	r.p.Flush()
 	if err := r.send(payload...); err != nil {
 		return nil, err
 	}
-	f, err := r.readFrame(500 * time.Millisecond)
-	if err != nil {
-		return nil, err
+	dl := time.Now().Add(500 * time.Millisecond)
+	for {
+		over := time.Until(dl)
+		if over <= 0 {
+			return nil, errors.New("time-out CI-V")
+		}
+		f, err := r.readFrame(over)
+		if err != nil {
+			return nil, err
+		}
+		if len(f) == 1 && f[0] == 0xFA {
+			return f, errors.New("transceiver weigert commando (NG)")
+		}
+		if past(f) {
+			return f, nil
+		}
 	}
-	if len(f) == 1 && f[0] == 0xFA {
-		return f, errors.New("transceiver weigert commando (NG)")
-	}
-	return f, nil
+}
+
+// do: een vraag. Het antwoord begint met hetzelfde commando (en subcommando).
+func (r *icomRig) do(payload ...byte) ([]byte, error) {
+	return r.wachtOp(func(f []byte) bool {
+		if len(f) == 0 || f[0] != payload[0] {
+			return false
+		}
+		return len(payload) < 2 || (len(f) >= 2 && f[1] == payload[1])
+	}, payload...)
+}
+
+// zet: een opdracht. Alleen OK (FB) telt als uitgevoerd.
+func (r *icomRig) zet(payload ...byte) error {
+	_, err := r.wachtOp(func(f []byte) bool { return len(f) == 1 && f[0] == 0xFB }, payload...)
+	return err
 }
 
 func toBCDle(v int64, n int) []byte {
@@ -158,8 +187,7 @@ func fromBCDle(b []byte) int64 {
 }
 
 func (r *icomRig) SetFreq(hz int64) error {
-	_, err := r.do(append([]byte{0x05}, toBCDle(hz, 5)...)...)
-	return err
+	return r.zet(append([]byte{0x05}, toBCDle(hz, 5)...)...)
 }
 
 func (r *icomRig) GetFreq() (int64, error) {
@@ -174,14 +202,15 @@ func (r *icomRig) GetFreq() (int64, error) {
 }
 
 func (r *icomRig) SetMode(data bool) error {
-	if _, err := r.do(0x06, 0x01, 0x01); err != nil {
+	if err := r.zet(0x06, 0x01, 0x01); err != nil {
 		return err
 	}
 	d := byte(0)
 	if data {
 		d = 1
 	}
-	r.do(0x1A, 0x06, d, 0x01) // data-mode; oudere toestellen negeren/weigeren dit
+	// 1A 06 01 01 = aan met filter 1, 1A 06 00 00 = uit
+	_ = r.zet(0x1A, 0x06, d, d) // data-mode; oudere toestellen negeren/weigeren dit
 	return nil
 }
 
@@ -190,8 +219,7 @@ func (r *icomRig) PTT(on bool) error {
 	if on {
 		v = 1
 	}
-	_, err := r.do(0x1C, 0x00, v)
-	return err
+	return r.zet(0x1C, 0x00, v)
 }
 
 // meter leest één meter (0x15 met subcommando) als getal 0..255.

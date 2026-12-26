@@ -81,8 +81,8 @@ const (
 )
 
 func comCall(obj uintptr, idx int, a ...uintptr) uintptr {
-	vtbl := *(*uintptr)(unsafe.Pointer(obj))
-	fn := *(*uintptr)(unsafe.Pointer(vtbl + uintptr(idx)*unsafe.Sizeof(uintptr(0))))
+	vtbl := *(*uintptr)(ptrVan(obj))
+	fn := *(*uintptr)(ptrVan(vtbl + uintptr(idx)*unsafe.Sizeof(uintptr(0))))
 	r, _, _ := syscall.SyscallN(fn, append([]uintptr{obj}, a...)...)
 	return r
 }
@@ -107,9 +107,9 @@ type wfx struct {
 }
 
 func wfxTag(p uintptr) uint16 {
-	f := (*wfx)(unsafe.Pointer(p))
+	f := (*wfx)(ptrVan(p))
 	if f.Tag == 0xFFFE && f.CbSize >= 22 {
-		return *(*uint16)(unsafe.Pointer(p + 18 + 6))
+		return *(*uint16)(ptrVan(p + 18 + 6))
 	}
 	return f.Tag
 }
@@ -152,6 +152,14 @@ func listRenderDevices() []renderDevice {
 			out = append(out, renderDevice{name: name, idx: i})
 		}
 	}
+	// twee gelijke uitgangen uit elkaar houden, anders wint altijd de eerste
+	namen := make([]string, len(out))
+	for i := range out {
+		namen[i] = out[i].name
+	}
+	for i, n := range uniekeNamen(namen) {
+		out[i].name = n
+	}
 	return out
 }
 
@@ -170,7 +178,7 @@ func deviceName(dev uintptr) string {
 	if p == 0 {
 		return ""
 	}
-	return syscall.UTF16ToString((*[512]uint16)(unsafe.Pointer(p))[:])
+	return syscall.UTF16ToString((*[512]uint16)(ptrVan(p))[:])
 }
 
 // openRender pakt de uitgang met dit nummer opnieuw op.
@@ -272,7 +280,7 @@ func (a *loopIn) run(idx uint32, cb func([]float64, int), start chan error) {
 		return
 	}
 	defer pCoTaskMemFree.Call(pfmt)
-	f := (*wfx)(unsafe.Pointer(pfmt))
+	f := (*wfx)(ptrVan(pfmt))
 	tag := wfxTag(pfmt)
 	ch, rate, bits := int(f.Channels), int(f.SamplesPerSec), int(f.Bits)
 	if ch < 1 || rate < 4000 {
@@ -335,15 +343,15 @@ func (a *loopIn) run(idx uint32, cb func([]float64, int), start chan error) {
 					o := fr + uintptr(c)*bp
 					switch {
 					case tag == 3 && bits == 32: // IEEE drijvende komma
-						s += float64(*(*float32)(unsafe.Pointer(o)))
+						s += float64(*(*float32)(ptrVan(o)))
 					case tag == 3 && bits == 64:
-						s += *(*float64)(unsafe.Pointer(o))
+						s += *(*float64)(ptrVan(o))
 					case tag == 1 && bits == 16:
-						s += float64(*(*int16)(unsafe.Pointer(o))) / 32768
+						s += float64(*(*int16)(ptrVan(o))) / 32768
 					case tag == 1 && bits == 32:
-						s += float64(*(*int32)(unsafe.Pointer(o))) / 2147483648
+						s += float64(*(*int32)(ptrVan(o))) / 2147483648
 					case tag == 1 && bits == 24:
-						b := (*[3]byte)(unsafe.Pointer(o))
+						b := (*[3]byte)(ptrVan(o))
 						v := int32(b[0])<<8 | int32(b[1])<<16 | int32(b[2])<<24
 						s += float64(v>>8) / 8388608
 					}

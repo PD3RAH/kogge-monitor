@@ -5,6 +5,12 @@
 - Decoder fixes from KOGGE Chat 3.5.1: damaged compressed text is rejected instead of shown as garbage, the notch filter no longer hangs on empty input, and an old session's acknowledgements are recognised as such.
 - Long bursts (up to the 146 s the protocol allows) are no longer lost: the receive buffer now holds 160 s.
 - More robust Windows audio input: return values are checked, buffers are only freed once the driver has returned them, and a sound device that has disappeared gives a clear message instead of silently switching to the default device.
+- Ready for KOGGE Chat 3.6, which sends a short identification burst during a contact. The Monitor took it for a new CQ and lost the message in progress; now the message simply continues, a repeated round is not shown twice, and a new message after a real CQ is still recognised. In recordings, bursts are now processed in order of time.
+- Fixed: *Share SDR tab* on a PC whose sound card runs at 44.1 kHz decoded nothing, because every tone was shifted by about 20 %.
+- Uncompressed text with control characters or invalid characters (a damaged block that passed the check by chance) is no longer shown.
+- A notice when the audio input is overloaded.
+- Two sound devices with the same name can now be told apart: the second one gets "(2)".
+- Icom CAT: a late reply to an earlier question is no longer taken as the reply to the current one, and setting the frequency only counts once the radio confirms it.
 - Ctrl+C or a stop signal closes the Monitor as neatly as closing the window.
 - The News button points to the new news page.
 - The browser's own translate function is switched off for the Monitor screen, so texts no longer jump between two translations.

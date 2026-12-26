@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"math"
 	"strings"
+	"unicode/utf8"
 )
 
 // KOGGE-CHAT — verbindingslaag.
@@ -269,6 +270,14 @@ func unpackMessage(b []byte, complete bool) *ChatMessage {
 			return nil
 		}
 		if opt == 1 {
+			// Ongecomprimeerde tekst heeft geen eigen controle. Een blok dat
+			// onterecht door de CRC kwam (de lijstdecoder probeert tot acht
+			// kandidaten) geeft hier bijna altijd ongeldige UTF-8 of
+			// stuurtekens: dan liever niets dan onzin als ontvangen tonen
+			// (review 24-12-2026).
+			if !tekstGeldig(body) {
+				return nil
+			}
 			return &ChatMessage{Kind: MsgText, Text: string(body)}
 		}
 		t, ok := DecompressTextOK(body, extra)
@@ -987,3 +996,19 @@ func PakProef(tekst string) []byte { return packMessage(MsgText, tekst, nil, 0) 
 // KOGGE Chat niet meer, maar een meeluisteraar moet ze wel kunnen opbouwen,
 // en de proef erop blijft dus bestaan.
 func PakFoto(comp []byte, sizeIdx int) []byte { return packMessage(MsgImage, "", comp, sizeIdx) }
+
+// tekstGeldig: geldige UTF-8 zonder stuurtekens (tab en regeleinde mogen).
+func tekstGeldig(b []byte) bool {
+	if !utf8.Valid(b) {
+		return false
+	}
+	for _, r := range string(b) {
+		if r < 0x20 && r != '\n' && r != '\r' && r != '\t' {
+			return false
+		}
+		if r == 0x7F {
+			return false
+		}
+	}
+	return true
+}

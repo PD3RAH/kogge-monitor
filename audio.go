@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"math"
 	"math/rand"
@@ -355,4 +356,27 @@ func (s *SimRadio) qsoTick() []simAudio {
 		}
 	}
 	return out
+}
+
+// uniekeNamen maakt dubbele apparaatnamen onderscheidbaar: de tweede
+// "USB Audio CODEC" heet "USB Audio CODEC (2)". Windows kapt namen af op 31
+// tekens, zodat twee geluidskaarten dezelfde naam kunnen krijgen; dan koos het
+// programma altijd de eerste. De volgorde blijft gelijk, dus de plaats in de
+// lijst blijft het apparaatnummer.
+func uniekeNamen(l []string) []string {
+	tel := map[string]int{}
+	for _, n := range l {
+		tel[n]++
+	}
+	gezien := map[string]int{}
+	uit := make([]string, len(l))
+	for i, n := range l {
+		gezien[n]++
+		if tel[n] > 1 && gezien[n] > 1 {
+			uit[i] = fmt.Sprintf("%s (%d)", n, gezien[n])
+		} else {
+			uit[i] = n
+		}
+	}
+	return uit
 }

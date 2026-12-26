@@ -528,7 +528,11 @@ func (m *MonEngine) DecodeFile(path string, prog func(pct int)) (FileResult, err
 				tail = len(x)
 			}
 			seg := x[from:tail]
-			for _, cd := range modem.FindBursts(seg[:to-from], prof, monScanLo, monScanHi, 1.4, 12) {
+			// FindBursts geeft de sterkste eerst; verwerken in volgorde van
+			// tijd, anders komt een identificatie na de data die erop volgt
+			cands := modem.FindBursts(seg[:to-from], prof, monScanLo, monScanHi, 1.4, 12)
+			sort.SliceStable(cands, func(i, j int) bool { return cands[i].Start < cands[j].Start })
+			for _, cd := range cands {
 				abs := from + cd.Start
 				dup := false
 				for s := range seen {

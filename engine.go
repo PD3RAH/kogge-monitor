@@ -51,8 +51,11 @@ type Engine struct {
 	anchorTime time.Time
 	decim      *modem.Decimator
 	decimRate  int
-	level      float64
-	audioErr   string
+	resamp     *modem.Resampler // voor bronnen die geen veelvoud van 12 kHz leveren
+	// overstuurdGemeld: wanneer voor het laatst "ingang overstuurd" gemeld is
+	overstuurdGemeld time.Time
+	level            float64
+	audioErr         string
 
 	wfFFT  *modem.FFT
 	wfWin  []float64
@@ -145,7 +148,7 @@ func (e *Engine) applyConfig() {
 	} else {
 		e.ain, e.aout = newAudioIn(), newAudioOut()
 	}
-	e.decim, e.decimRate = nil, 0
+	e.decim, e.resamp, e.decimRate = nil, nil, 0
 	e.mu.Unlock()
 	if err := e.ain.Start(c.AudioIn, e.onDeviceAudio); err != nil {
 		e.setNotice("Audio: " + err.Error())
@@ -255,18 +258,45 @@ func (e *Engine) browserLive() bool {
 	return time.Since(e.browserAt) < 3*time.Second
 }
 
+const meldOverstuurd = "De audio-ingang is overstuurd. Zet het geluid van de SDR of het opnameniveau in Windows lager."
+
+// overstuurd: staan er in dit blokje toppen tegen de grens aan? Eén losse
+// piek is een stoorpuls; pas een handvol wijst op een te hoog niveau.
+func overstuurd(x []float64) bool {
+	n := 0
+	for _, v := range x {
+		if math.Abs(v) >= 0.99 {
+			n++
+		}
+	}
+	return n >= 10
+}
+
 func (e *Engine) onAudio(x []float64, rate int) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
+	// Oversturing op de ruwe monsters beoordelen, vóór het filter
+	if e.sim == nil && overstuurd(x) && time.Since(e.overstuurdGemeld) > time.Minute {
+		e.overstuurdGemeld = time.Now()
+		go e.setNotice(meldOverstuurd)
+	}
 	if rate != modem.FS {
-		if e.decim == nil || e.decimRate != rate {
-			d := rate / modem.FS
-			if d < 1 {
-				d = 1
+		if e.decimRate != rate {
+			e.decim, e.resamp, e.decimRate = nil, nil, rate
+			if rate%modem.FS == 0 {
+				e.decim = modem.NewDecimator(rate / modem.FS)
+			} else {
+				// Een gedeeld tabblad levert de frequentie van de geluidskaart,
+				// vaak 44,1 kHz. Delen door een geheel getal verschoof dan alle
+				// tonen ruim 20 %, en er kwam niets uit de decoder (26-12-2026).
+				e.resamp = modem.NewResampler(rate)
 			}
-			e.decim, e.decimRate = modem.NewDecimator(d), rate
 		}
-		x = e.decim.Process(x)
+		if e.decim != nil {
+			x = e.decim.Process(x)
+		} else {
+			x = e.resamp.Process(x)
+		}
 	}
 	ss := 0.0
 	for _, v := range x {

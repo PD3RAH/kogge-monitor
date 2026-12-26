@@ -16,6 +16,7 @@ package modem
 // precies wat een tegenstation zou zien.
 
 import (
+	"bytes"
 	"fmt"
 	"strings"
 )
@@ -58,6 +59,44 @@ type monState struct {
 	// de ronde overdoet - dan is hij al verwerkt en mag hij er niet nog een
 	// keer achter geplakt worden.
 	klaarID int
+	// klaar bewaart de blokken van die laatste complete ronde, om een
+	// herhaling na een identificatie van een nieuw bericht te onderscheiden.
+	klaar map[int][]byte
+	to    uint32 // aan wie de datablokken gericht zijn (0 = allen)
+	naCQ  bool   // sinds de laatste datablokken kwam er een CQ-burst langs
+}
+
+// hoortErbij: horen deze datablokken, na een CQ-burst van hetzelfde station,
+// nog bij wat er al binnen was? KOGGE Chat 3.6 zendt ook midden in een gesprek
+// een CQ-burst, als identificatie; dan gaat het bericht gewoon door. Begint
+// het station na een echte CQ iets nieuws, dan klopt het rondenummer, de
+// geadresseerde of de inhoud niet meer (26-12-2026).
+func (s *monState) hoortErbij(h ChatHdr, b *ChatBurst) bool {
+	if !s.started {
+		return true
+	}
+	if s.to != h.To || s.isImg != (h.Flags&FlagImage != 0) {
+		return false
+	}
+	var had map[int][]byte
+	switch {
+	case h.RoundID == s.klaarID:
+		had = s.klaar // de complete ronde nog een keer
+	case h.RoundID == s.roundID:
+		had = s.blocks // de lopende ronde gaat verder
+	default:
+		// alleen de ronde na een complete ronde sluit aan
+		return s.klaarID == s.roundID && h.RoundID == (s.roundID+1)&3
+	}
+	if h.RoundN > 0 && s.roundN > 0 && h.RoundN != s.roundN {
+		return false
+	}
+	for i := 0; i < len(b.Got) && i < len(b.Blocks); i++ {
+		if oud, ok := had[h.Seq+i]; ok && b.Got[i] && !bytes.Equal(oud, bitsToBytes(b.Blocks[i])) {
+			return false
+		}
+	}
+	return true
 }
 
 // Monitor houdt het meeluisteren bij.
@@ -166,10 +205,14 @@ func (m *Monitor) OnBurst(b *ChatBurst, p ChatProfile) *MonBurst {
 		delete(m.st, h.From)
 		delete(m.st, h.To)
 	}
-	// Een CQ gaat vooraf aan een nieuwe proefuitzending (met identificatie):
-	// wat er daarna van dat station komt, is een nieuw bericht (19-12-2026).
+	// Een CQ gaat vooraf aan een nieuwe proefuitzending (19-12-2026), maar
+	// KOGGE Chat 3.6 zendt hem ook midden in een gesprek, als identificatie.
+	// Dus niets weggooien; de datablokken erna wijzen uit of het een nieuw
+	// bericht is (zie hoortErbij).
 	if h.Type == TypeCQ {
-		delete(m.st, h.From)
+		if s := m.st[h.From]; s != nil {
+			s.naCQ = true
+		}
 	}
 	// een lange kop verraadt wie er praten; onthoud dat bij het sessiemerk,
 	// zodat de korte koppen van hetzelfde gesprek ook een naam krijgen
@@ -236,6 +279,11 @@ func (m *Monitor) feed(r *MonBurst, h ChatHdr, b *ChatBurst) {
 		s = &monState{blocks: map[int][]byte{}, klaarID: -1}
 		m.st[h.From] = s
 	}
+	if s.naCQ && !s.hoortErbij(h, b) {
+		s = &monState{blocks: map[int][]byte{}, klaarID: -1}
+		m.st[h.From] = s
+	}
+	s.naCQ, s.to = false, h.To
 	if s.started && h.RoundID == s.klaarID {
 		// deze ronde zit er al in; alleen melden dat hij nogmaals langskwam
 		r.Progress = 100
@@ -284,7 +332,7 @@ func (m *Monitor) feed(r *MonBurst, h ChatHdr, b *ChatBurst) {
 			r.Msg = msg
 		}
 	}
-	s.klaarID = h.RoundID
+	s.klaarID, s.klaar = h.RoundID, s.blocks
 	if end {
 		// started blijft staan, met het nummer van de ronde die net af kwam:
 		// gaat dezelfde laatste ronde nog een keer de lucht in - en bij een
